@@ -3,6 +3,7 @@ import { AuthProvider } from './auth/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AccountPage } from './pages/AccountPage';
 import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
 import { ModerationLayout } from './moderation/ModerationLayout';
 import { ModeratorRoute } from './moderation/ModeratorRoute';
 import { ModerationQueuePage } from './moderation/ModerationQueuePage';
@@ -12,6 +13,7 @@ import './moderation/moderation.css';
 export function App() {
   return <AuthProvider><BrowserRouter><Routes>
     <Route path="/login" element={<LoginPage />} />
+    <Route path="/register" element={<RegisterPage />} />
     <Route element={<ProtectedRoute />}>
       <Route path="/account" element={<AccountPage />} />
       <Route element={<ModeratorRoute />}>

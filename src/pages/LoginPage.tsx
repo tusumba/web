@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 
 export function LoginPage() {
@@ -63,6 +63,7 @@ export function LoginPage() {
             {error && <p role="alert" className="form-error">{error}</p>}
             <button className="primary-button" type="submit" disabled={submitting || status === 'loading'}>{submitting ? 'Входим…' : 'Войти'}</button>
           </form>
+          <p className="auth-switch">Нет аккаунта? <Link to="/register">Зарегистрироваться</Link></p>
           <p className="hint">Учётные данные проверяются сервером Identity. Пароль в браузере не сохраняется.</p>
         </div>
       </section>

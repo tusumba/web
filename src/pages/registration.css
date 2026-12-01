@@ -1,0 +1,15 @@
+/* Registration uses the existing Tusumba Material 3 palette and auth layout. */
+.registration-layout .intro { margin-bottom: 28px; }
+.registration-layout .registration-field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 18px; }
+.registration-layout .registration-field label { margin: 0; }
+.registration-layout .registration-field input { margin-bottom: 0; }
+.registration-layout input[aria-invalid='true'] { border-color: #b3261e; }
+.registration-layout input[aria-invalid='true']:focus { box-shadow: 0 0 0 3px #f9dedc; }
+.registration-help, .registration-field-error { font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.registration-help { color: #68718b; }
+.registration-field-error { color: #b3261e; }
+.auth-switch { margin: 24px 0 0; text-align: center; color: #68718b; font-size: 14px; line-height: 1.6; }
+.auth-switch a { color: #4757be; font-weight: 700; text-decoration: none; }
+.auth-switch a:hover { text-decoration: underline; }
+.auth-switch a:focus-visible { outline: 2px solid #4757be; outline-offset: 3px; border-radius: 2px; }
+@media (max-width: 800px) { .registration-layout .mobile-brand { margin-bottom: 38px; } .registration-layout .auth-main { padding-bottom: 40px; } }
