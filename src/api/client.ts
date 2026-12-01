@@ -17,7 +17,7 @@ export const publicApi = createClient<paths>({ baseUrl: apiBaseUrl });
 /** Для защищённых запросов других сервисов: Authorization + single-flight refresh. */
 export const api = createClient<paths>({
   baseUrl: apiBaseUrl,
-  fetch: (input, init) => session.authenticatedFetch(input, init),
+  fetch: (request) => session.authenticatedFetch(request),
 });
 
 export function loginMessage(value: unknown): string {
@@ -32,5 +32,5 @@ export function loginMessage(value: unknown): string {
 /** Moderation API types are generated from openapi/moderation.yaml. */
 export const moderationApi = createClient<ModerationPaths>({
   baseUrl: apiBaseUrl,
-  fetch: (input, init) => session.authenticatedFetch(input, init),
+  fetch: (request) => session.authenticatedFetch(request),
 });
