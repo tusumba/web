@@ -23,7 +23,8 @@ export function AccountPage() {
     <section className="account-card">
       <p className="eyebrow teal">АККАУНТ</p>
       <h1>Ты в Tusumba!</h1>
-      <p className="muted">Находи интересные секции и знакомься с их расписанием. Остальные функции аккаунта будут подключены в следующих задачах.</p>
+      <p className="muted">Находи интересные мероприятия и секции. Остальные функции аккаунта будут подключены в следующих задачах.</p>
+      <p><Link to="/events" className="mod-action">Открыть каталог мероприятий</Link></p>
       <p><Link to="/clubs" className="mod-action">Открыть каталог секций</Link></p>
       {roles.includes('moderator') && <p><Link to="/moderation/applications" className="mod-action">Перейти к заявкам модератора</Link></p>}
       {error && <p role="alert" className="form-error">{error}</p>}

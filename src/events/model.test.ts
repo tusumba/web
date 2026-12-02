@@ -1,0 +1,22 @@
+import { describe, expect, it } from 'vitest';
+import { EMPTY_FILTERS, eventParams, eventSearch, readFilters, filterError, formatDate, eventBack, EventsApiError, isEventUnavailable, hasFilters } from './model';
+const filters = {...EMPTY_FILTERS, query:'  Концерт ', price:'paid' as const, dateFrom:'2026-12-01', dateTo:'2026-12-31', place:' НГУ ', statuses:['confirmed','held'] as const};
+const combined = {...filters,statuses:[...filters.statuses]};
+describe('event catalog filters', () => {
+  it('combines all filters and pagination without dropping false', () => expect(eventParams(combined,3)).toEqual({query:'Концерт',is_free:false,date_from:'2026-12-01',date_to:'2026-12-31',place:'НГУ',status:['confirmed','held'],page:3,size:12}));
+  it('clear search preserves applied filters and returns first page', () => expect(eventParams({...combined,query:''},1)).toEqual({is_free:false,date_from:'2026-12-01',date_to:'2026-12-31',place:'НГУ',status:['confirmed','held'],page:1,size:12}));
+  it('clear all restores unfiltered catalog', () => expect(eventParams(EMPTY_FILTERS,1)).toEqual({page:1,size:12}));
+  it('URL roundtrip preserves paid and repeated statuses', () => expect(readFilters(eventSearch(combined,3))).toEqual({filters:{...combined,query:'Концерт',place:'НГУ'},page:3}));
+  it('free filter is boolean true', () => expect(eventParams({...EMPTY_FILTERS,price:'free'},1).is_free).toBe(true));
+  it('invalid page and status are ignored', () => expect(readFilters(new URLSearchParams('page=-4&status=fake&is_free=maybe'))).toEqual({filters:EMPTY_FILTERS,page:1}));
+  it('deduplicates statuses', () => expect(readFilters(new URLSearchParams('status=held&status=held')).filters.statuses).toEqual(['held']));
+  it('rejects reversed date range', () => expect(filterError({...EMPTY_FILTERS,dateFrom:'2026-12-30',dateTo:'2026-12-01'})).not.toBe(''));
+  it('rejects impossible dates', () => expect(filterError({...EMPTY_FILTERS,dateFrom:'2026-02-30'})).not.toBe(''));
+  it('limits text lengths', () => { const p=eventParams({...EMPTY_FILTERS,query:'a'.repeat(140),place:'b'.repeat(250)},1); expect(p.query).toHaveLength(100);expect(p.place).toHaveLength(200); });
+  it('unfiltered state has no active filters', () => expect(hasFilters(EMPTY_FILTERS)).toBe(false));
+  it('formats a date without local timezone shifts', () => expect(formatDate('2026-12-01')).toContain('1 декабря 2026'));
+  it('returns to catalog search', () => expect(eventBack({eventCatalog:'?query=music&page=2'})).toBe('/events?query=music&page=2'));
+  it('returns to originating club', () => expect(eventBack({clubId:'11111111-1111-4111-8111-111111111111'})).toBe('/clubs/11111111-1111-4111-8111-111111111111'));
+  it('handles direct detail links safely', () => expect(eventBack({eventCatalog:'https://example.com'})).toBe('/events'));
+  it('distinguishes unavailable event from server error', () => {expect(isEventUnavailable(new EventsApiError(404))).toBe(true);expect(isEventUnavailable(new EventsApiError(503))).toBe(false);});
+});

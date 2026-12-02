@@ -1,10 +1,10 @@
 openapi: 3.0.3
 info:
-  title: Tusumba Events API (public clubs subset)
+  title: Tusumba Events API (public catalog subset)
   version: 1.0.0
   description: >-
     Срез публичных операций из tusumba/events-service/docs/openapi.yaml,
-    blob 94118ad3e629c0c6b93ac7094c3426a5a798915d (#19449).
+    blob 94118ad3e629c0c6b93ac7094c3426a5a798915d (#19449, #19448).
 paths:
   /v1/clubs:
     get:
@@ -89,6 +89,23 @@ paths:
               schema: {$ref: '#/components/schemas/EventCardPage'}
         '401': {$ref: '#/components/responses/ApiError'}
         '422': {$ref: '#/components/responses/ApiError'}
+  /v1/events/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      operationId: getEvent
+      security: [{}, {BearerAuth: []}]
+      responses:
+        '200':
+          description: Текущая версия мероприятия
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EventDetail'}
+        '401': {$ref: '#/components/responses/ApiError'}
+        '404': {$ref: '#/components/responses/ApiError'}
 components:
   securitySchemes:
     BearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
@@ -195,3 +212,25 @@ components:
         total: {type: integer}
         page: {type: integer}
         size: {type: integer}
+    TeamRole:
+      type: string
+      enum: [owner, admin, editor, scanner]
+    Organizer:
+      type: object
+      required: [type]
+      properties:
+        type: {type: string, enum: [user, club]}
+        user_id: {type: string, format: uuid}
+        club_id: {type: string, format: uuid}
+        club_name: {type: string}
+    EventDetail:
+      allOf:
+        - $ref: '#/components/schemas/EventCard'
+        - type: object
+          required: [description, organizer, current_version_id, version_no]
+          properties:
+            description: {type: string}
+            organizer: {$ref: '#/components/schemas/Organizer'}
+            current_version_id: {type: string, format: uuid}
+            version_no: {type: integer}
+            my_role: {$ref: '#/components/schemas/TeamRole'}

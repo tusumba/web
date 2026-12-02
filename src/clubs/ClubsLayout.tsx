@@ -5,8 +5,9 @@ export function ClubsLayout() {
   const { status, roles } = useAuth();
   return <div className="clubs-shell">
     <header className="clubs-header"><div className="clubs-header-inner">
-      <Link to="/clubs" className="brand clubs-brand"><span className="brand-icon" /> tusumba</Link>
+      <Link to="/events" className="brand clubs-brand"><span className="brand-icon" /> tusumba</Link>
       <nav aria-label="Основная навигация" className="clubs-nav">
+        <NavLink to="/events">Мероприятия</NavLink>
         <NavLink to="/clubs">Секции</NavLink>
         {status === 'authenticated' ? <>
           <Link to="/account">Аккаунт</Link>

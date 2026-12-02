@@ -14,7 +14,7 @@ function ClubEvents({ id }: { id: string }) {
     {resource.status === 'loading' && <Loading text="Загружаем мероприятия…"/>}
     {resource.status === 'error' && <ErrorState text="Не удалось загрузить мероприятия. Попробуйте позже." retry={retry}/>}
     {resource.status === 'ready' && <>
-      {resource.data.items.length ? <ul className="club-events">{resource.data.items.map(event => <li key={event.id}><div><strong>{event.title}</strong><p>{event.date} · {event.place_address}</p></div><span className="club-chip">{eventPrice(event)}</span></li>)}</ul> : <p className="clubs-muted">Ближайших мероприятий пока нет.</p>}
+      {resource.data.items.length ? <ul className="club-events">{resource.data.items.map(event => <li key={event.id}><div><Link className="event-link" to={`/events/${encodeURIComponent(event.id)}`} state={{clubId: id}}>{event.title}</Link><p>{event.date} · {event.place_address}</p></div><span className="club-chip">{eventPrice(event)}</span></li>)}</ul> : <p className="clubs-muted">Ближайших мероприятий пока нет.</p>}
       <Pagination page={page} pages={pageCount(resource.data.total, resource.data.size)} onChange={setPage}/>
     </>}
   </section>;
