@@ -1,0 +1,197 @@
+openapi: 3.0.3
+info:
+  title: Tusumba Events API (public clubs subset)
+  version: 1.0.0
+  description: >-
+    Срез публичных операций из tusumba/events-service/docs/openapi.yaml,
+    blob 94118ad3e629c0c6b93ac7094c3426a5a798915d (#19449).
+paths:
+  /v1/clubs:
+    get:
+      operationId: listClubs
+      security: [{}, {BearerAuth: []}]
+      parameters:
+        - name: query
+          in: query
+          required: false
+          schema: {type: string, minLength: 1, maxLength: 100}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Страница каталога
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ClubCardPage'}
+        '401': {$ref: '#/components/responses/ApiError'}
+        '422': {$ref: '#/components/responses/ApiError'}
+  /v1/clubs/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      operationId: getClub
+      security: [{}, {BearerAuth: []}]
+      responses:
+        '200':
+          description: Текущая версия секции
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ClubDetail'}
+        '401': {$ref: '#/components/responses/ApiError'}
+        '404': {$ref: '#/components/responses/ApiError'}
+  /v1/events:
+    get:
+      operationId: listEvents
+      security: [{}, {BearerAuth: []}]
+      parameters:
+        - name: club_id
+          in: query
+          required: false
+          schema: {type: string, format: uuid}
+        - name: query
+          in: query
+          required: false
+          schema: {type: string, maxLength: 100}
+        - name: is_free
+          in: query
+          required: false
+          schema: {type: boolean}
+        - name: date_from
+          in: query
+          required: false
+          schema: {type: string, format: date}
+        - name: date_to
+          in: query
+          required: false
+          schema: {type: string, format: date}
+        - name: place
+          in: query
+          required: false
+          schema: {type: string, minLength: 1, maxLength: 200}
+        - name: status
+          in: query
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            items: {$ref: '#/components/schemas/EventStatus'}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Страница мероприятий
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EventCardPage'}
+        '401': {$ref: '#/components/responses/ApiError'}
+        '422': {$ref: '#/components/responses/ApiError'}
+components:
+  securitySchemes:
+    BearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
+  parameters:
+    Page:
+      name: page
+      in: query
+      required: false
+      schema: {type: integer, minimum: 1, default: 1}
+    Size:
+      name: size
+      in: query
+      required: false
+      schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+  responses:
+    ApiError:
+      description: Ошибка API
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: {type: string}
+            message: {type: string}
+            details:
+              type: array
+              items:
+                type: object
+                required: [field, message]
+                properties:
+                  field: {type: string}
+                  message: {type: string}
+    ClubContacts:
+      type: object
+      additionalProperties: {type: string}
+    ClubCard:
+      type: object
+      required: [id, name, description]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        description: {type: string}
+        photo_url: {type: string, nullable: true}
+    ClubCardPage:
+      type: object
+      required: [items, total, page, size]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/ClubCard'}
+        total: {type: integer}
+        page: {type: integer}
+        size: {type: integer}
+    ClubDetail:
+      type: object
+      required: [id, name, description, current_version_id, version_no, is_admin]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        description: {type: string}
+        meeting_place: {type: string, nullable: true}
+        schedule: {type: string, nullable: true}
+        contacts: {$ref: '#/components/schemas/ClubContacts'}
+        photo_url: {type: string, nullable: true}
+        current_version_id: {type: string, format: uuid}
+        version_no: {type: integer}
+        is_admin: {type: boolean}
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount: {type: integer, minimum: 0}
+        currency: {type: string, enum: [RUB]}
+    EventStatus:
+      type: string
+      enum: [not_confirmed, confirmed, held, not_held]
+    EventCard:
+      type: object
+      required: [id, title, date, place_address, is_free, status]
+      properties:
+        id: {type: string, format: uuid}
+        title: {type: string}
+        date: {type: string, format: date}
+        place_address: {type: string}
+        is_free: {type: boolean}
+        price: {$ref: '#/components/schemas/Money'}
+        status: {$ref: '#/components/schemas/EventStatus'}
+        club_id: {type: string, format: uuid, nullable: true}
+        photo_url: {type: string, nullable: true}
+    EventCardPage:
+      type: object
+      required: [items, total, page, size]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/EventCard'}
+        total: {type: integer}
+        page: {type: integer}
+        size: {type: integer}

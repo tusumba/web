@@ -9,11 +9,19 @@ import { ModeratorRoute } from './moderation/ModeratorRoute';
 import { ModerationQueuePage } from './moderation/ModerationQueuePage';
 import { ModerationDetailPage } from './moderation/ModerationDetailPage';
 import './moderation/moderation.css';
+import { ClubsLayout } from './clubs/ClubsLayout';
+import { ClubsPage } from './clubs/ClubsPage';
+import { ClubDetailPage } from './clubs/ClubDetailPage';
+import './clubs/clubs.css';
 
 export function App() {
   return <AuthProvider><BrowserRouter><Routes>
     <Route path="/login" element={<LoginPage />} />
     <Route path="/register" element={<RegisterPage />} />
+    <Route path="/clubs" element={<ClubsLayout />}>
+      <Route index element={<ClubsPage />} />
+      <Route path=":id" element={<ClubDetailPage />} />
+    </Route>
     <Route element={<ProtectedRoute />}>
       <Route path="/account" element={<AccountPage />} />
       <Route element={<ModeratorRoute />}>
@@ -27,7 +35,7 @@ export function App() {
         <Route index element={<Navigate to="/account" replace />} />
       </Route>
     </Route>
-    <Route path="/" element={<Navigate to="/account" replace />} />
+    <Route path="/" element={<Navigate to="/clubs" replace />} />
     <Route path="*" element={<Navigate to="/account" replace />} />
   </Routes></BrowserRouter></AuthProvider>;
 }

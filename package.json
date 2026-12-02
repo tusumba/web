@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vite",
     "predev": "npm run generate:api",
-    "generate:api": "openapi-typescript openapi/identity.yaml -o src/api/generated/identity.d.ts && openapi-typescript openapi/moderation.yaml -o src/api/generated/moderation.d.ts",
+    "generate:api": "openapi-typescript openapi/identity.yaml -o src/api/generated/identity.d.ts && openapi-typescript openapi/moderation.yaml -o src/api/generated/moderation.d.ts && openapi-typescript openapi/events.yaml -o src/api/generated/events.d.ts",
     "build": "npm run generate:api && tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "eslint .",

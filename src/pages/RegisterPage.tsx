@@ -121,6 +121,7 @@ export function RegisterPage() {
             {message && <p role="alert" className="form-error">{message}</p>}
             <button type="submit" className="primary-button" disabled={submitting}>{submitting ? 'Создаём аккаунт…' : 'Зарегистрироваться'}</button>
           </form>
+          <p className="auth-switch"><Link to="/clubs">Посмотреть секции без входа</Link></p>
           <p className="auth-switch">Уже есть аккаунт? <Link to="/login">Войти</Link></p>
         </div>
       </section>
