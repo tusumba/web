@@ -22,6 +22,8 @@ import './clubs/clubs.css';
 import { EventCatalogPage } from './events/EventCatalogPage';
 import { EventDetailPage } from './events/EventDetailPage';
 import './events/events.css';
+import { MyRegistrationsPage } from './registrations/MyRegistrationsPage';
+import './registrations/registrations.css';
 
 export function App() {
   return <AuthProvider><BrowserRouter><Routes>
@@ -37,6 +39,7 @@ export function App() {
     </Route>
     <Route element={<ProtectedRoute />}>
       <Route path="/account" element={<AccountPage />} />
+      <Route path="/account/registrations" element={<ClubsLayout />}><Route index element={<MyRegistrationsPage />} /></Route>
       <Route element={<ModeratorRoute />}>
         <Route path="/moderation" element={<ModerationLayout />}>
           <Route index element={<Navigate to="applications" replace />} />

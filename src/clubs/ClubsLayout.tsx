@@ -10,6 +10,7 @@ export function ClubsLayout() {
         <NavLink to="/events">Мероприятия</NavLink>
         <NavLink to="/clubs">Секции</NavLink>
         {status === 'authenticated' ? <>
+          <NavLink to="/account/registrations">Мои записи</NavLink>
           <Link to="/account">Аккаунт</Link>
           {roles.includes('moderator') && <Link to="/moderation/applications">Модерация</Link>}
         </> : status === 'anonymous' ? <><Link to="/login">Войти</Link><Link to="/register" className="clubs-button">Регистрация</Link></> : <span className="clubs-muted">Вход…</span>}

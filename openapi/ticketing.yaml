@@ -1,0 +1,127 @@
+openapi: 3.0.3
+info:
+  title: Tusumba Ticketing API (registrations subset)
+  version: 1.0.0
+  description: >-
+    Срез операций записи из tusumba/ticketing-service/docs/openapi.yaml,
+    blob a7e01f4910f0ef33aad4742184f0e4e87ed39643 (#19728).
+security:
+  - BearerAuth: []
+paths:
+  /v1/events/{id}/registration:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    put:
+      operationId: registerForEvent
+      description: Создаёт или изменяет запись текущего пользователя на бесплатное мероприятие.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RegistrationRequest'}
+      responses:
+        '200':
+          description: Запись изменена
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Registration'}
+        '201':
+          description: Запись создана
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Registration'}
+        '401': {$ref: '#/components/responses/ApiError'}
+        '404': {$ref: '#/components/responses/ApiError'}
+        '409': {$ref: '#/components/responses/ApiError'}
+        '422': {$ref: '#/components/responses/ApiError'}
+    delete:
+      operationId: cancelRegistration
+      responses:
+        '204': {description: Запись отменена}
+        '401': {$ref: '#/components/responses/ApiError'}
+        '404': {$ref: '#/components/responses/ApiError'}
+        '409': {$ref: '#/components/responses/ApiError'}
+  /v1/me/registrations:
+    get:
+      operationId: listMyRegistrations
+      parameters:
+        - name: page
+          in: query
+          schema: {type: integer, minimum: 1, default: 1}
+        - name: size
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+      responses:
+        '200':
+          description: Список записей пользователя, новые первыми
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RegistrationPage'}
+        '401': {$ref: '#/components/responses/ApiError'}
+        '422': {$ref: '#/components/responses/ApiError'}
+components:
+  securitySchemes:
+    BearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
+  responses:
+    ApiError:
+      description: Ошибка API
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+  schemas:
+    Visibility:
+      type: string
+      enum: [public, friends_only, anonymous]
+    RegistrationStatus:
+      type: string
+      enum: [going, interested]
+    RegistrationSource:
+      type: string
+      enum: [free_signup, ticket]
+    RegistrationRequest:
+      type: object
+      required: [status]
+      properties:
+        status: {$ref: '#/components/schemas/RegistrationStatus'}
+        visibility: {$ref: '#/components/schemas/Visibility'}
+    Registration:
+      type: object
+      required: [id, event_id, status, visibility, source, created_at]
+      properties:
+        id: {type: string, format: uuid}
+        event_id: {type: string, format: uuid}
+        status: {$ref: '#/components/schemas/RegistrationStatus'}
+        visibility: {$ref: '#/components/schemas/Visibility'}
+        source: {$ref: '#/components/schemas/RegistrationSource'}
+        created_at: {type: string, format: date-time}
+    RegistrationPage:
+      type: object
+      required: [items, total, page, size]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Registration'}
+        total: {type: integer}
+        page: {type: integer}
+        size: {type: integer}
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: {type: string}
+            message: {type: string}
+            details:
+              type: array
+              items:
+                type: object
+                required: [field, message]
+                properties:
+                  field: {type: string}
+                  message: {type: string}

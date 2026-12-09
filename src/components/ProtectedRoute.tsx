@@ -5,6 +5,6 @@ export function ProtectedRoute() {
   const { status } = useAuth();
   const location = useLocation();
   if (status === 'loading') return <main className="loading">Восстанавливаем сессию…</main>;
-  if (status !== 'authenticated') return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (status !== 'authenticated') return <Navigate to="/login" replace state={{ from: location.pathname + location.search + location.hash }} />;
   return <Outlet />;
 }

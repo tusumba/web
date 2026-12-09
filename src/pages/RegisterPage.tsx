@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { returnPath } from '../auth/returnPath';
 import { RegistrationError, REGISTER_FALLBACK, toRegisterRequest, validateRegistration } from '../auth/registration';
 import type { FieldErrors, RegistrationForm, RegistrationField } from '../auth/registration';
 import './registration.css';
@@ -11,6 +12,8 @@ const fieldOrder: RegistrationField[] = ['email', 'nickname', 'password', 'confi
 
 export function RegisterPage() {
   const { status, register } = useAuth();
+  const location = useLocation();
+  const destination = returnPath(location.state);
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState('');
@@ -20,7 +23,7 @@ export function RegisterPage() {
   const busy = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
 
-  if (status === 'authenticated') return <Navigate to="/account" replace />;
+  if (status === 'authenticated') return <Navigate to={destination} replace />;
   if (status === 'loading') return <main className="loading" role="status">Восстанавливаем сессию…</main>;
 
   function update(field: RegistrationField, value: string) {
@@ -122,7 +125,7 @@ export function RegisterPage() {
             <button type="submit" className="primary-button" disabled={submitting}>{submitting ? 'Создаём аккаунт…' : 'Зарегистрироваться'}</button>
           </form>
           <p className="auth-switch"><Link to="/clubs">Посмотреть секции без входа</Link></p>
-          <p className="auth-switch">Уже есть аккаунт? <Link to="/login">Войти</Link></p>
+          <p className="auth-switch">Уже есть аккаунт? <Link to="/login" state={{from: destination}}>Войти</Link></p>
         </div>
       </section>
     </main>

@@ -62,7 +62,8 @@ export class EventsApiError extends Error {
 export function isEventUnavailable(error: unknown) { return error instanceof EventsApiError && error.status === 404; }
 export function eventBack(state: unknown): string {
   if (!state || typeof state !== 'object') return '/events';
-  const s = state as { eventCatalog?: unknown; clubId?: unknown; clubCatalog?: unknown };
+  const s = state as { eventCatalog?: unknown; clubId?: unknown; clubCatalog?: unknown; fromRegistrations?: unknown };
+  if (s.fromRegistrations === true) return '/account/registrations';
   if (typeof s.clubId === 'string' && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(s.clubId)) return `/clubs/${s.clubId}`;
   return '/events' + (typeof s.eventCatalog === 'string' && s.eventCatalog.startsWith('?') ? s.eventCatalog : '');
 }

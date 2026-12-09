@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { returnPath } from '../auth/returnPath';
 
 export function LoginPage() {
   const { status, login } = useAuth();
@@ -13,7 +14,8 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  if (status === 'authenticated') return <Navigate to="/account" replace />;
+  const destination = returnPath(location.state);
+  if (status === 'authenticated') return <Navigate to={destination} replace />;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -25,8 +27,7 @@ export function LoginPage() {
     setError('');
     try {
       await login(identity, password);
-      const from = (location.state as { from?: string } | null)?.from;
-      navigate(from && from !== '/login' ? from : '/account', { replace: true });
+      navigate(destination, { replace: true });
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Не удалось войти. Попробуйте позже.');
     } finally {
@@ -63,7 +64,7 @@ export function LoginPage() {
             {error && <p role="alert" className="form-error">{error}</p>}
             <button className="primary-button" type="submit" disabled={submitting || status === 'loading'}>{submitting ? 'Входим…' : 'Войти'}</button>
           </form>
-          <p className="auth-switch">Нет аккаунта? <Link to="/register">Зарегистрироваться</Link></p>
+          <p className="auth-switch">Нет аккаунта? <Link to="/register" state={{from: destination}}>Зарегистрироваться</Link></p>
           <p className="auth-switch"><Link to="/clubs">Посмотреть секции без входа</Link></p>
           <p className="hint">Учётные данные проверяются сервером Identity. Пароль в браузере не сохраняется.</p>
         </div>
