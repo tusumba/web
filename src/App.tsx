@@ -12,6 +12,9 @@ import './moderation/moderation.css';
 import { ComplaintsQueuePage } from './moderation/complaints/ComplaintsQueuePage';
 import { ComplaintDetailPage } from './moderation/complaints/ComplaintDetailPage';
 import './moderation/complaints/complaints.css';
+import { LogPage } from './moderation/log/LogPage';
+import { LogDetailPage } from './moderation/log/LogDetailPage';
+import './moderation/log/log.css';
 import { ClubsLayout } from './clubs/ClubsLayout';
 import { ClubsPage } from './clubs/ClubsPage';
 import { ClubDetailPage } from './clubs/ClubDetailPage';
@@ -41,6 +44,8 @@ export function App() {
           <Route path="applications/:id" element={<ModerationDetailPage />} />
           <Route path="complaints" element={<ComplaintsQueuePage />} />
           <Route path="complaints/:id" element={<ComplaintDetailPage />} />
+          <Route path="log" element={<LogPage />} />
+          <Route path="log/:id" element={<LogDetailPage />} />
         </Route>
       </Route>
       <Route path="/app" element={<Outlet />}>

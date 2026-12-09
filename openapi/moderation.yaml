@@ -1,11 +1,11 @@
 openapi: 3.0.3
 info:
-  title: Tusumba Moderation API (web slice #19065, #19726)
+  title: Tusumba Moderation API (web slice #19065, #19726, #19727)
   version: 1.0.0
   description: |
     Срез согласованного API из tusumba/moderation-service/docs/openapi.yaml (main).
     Источник истины — полная спецификация в репозитории moderation-service.
-    В срез входят очереди, карточки и решения по заявкам и жалобам.
+    В срез входят очереди, карточки, решения по заявкам и жалобам и журнал действий.
     Жалобы сверены с blob ebb3fe01a87dbbe90155e22bfd53ef2ab6c5a800.
 servers:
   - url: /
@@ -200,12 +200,74 @@ paths:
         '404': { $ref: '#/components/responses/ComplaintApiError' }
         '409': { $ref: '#/components/responses/ComplaintApiError' }
         '422': { $ref: '#/components/responses/ComplaintApiError' }
+  /v1/moderation/log:
+    get:
+      operationId: listModerationLog
+      description: Новые записи первыми, фильтры применяются одновременно.
+      parameters:
+        - name: action_type
+          in: query
+          schema: { $ref: '#/components/schemas/ModerationActionType' }
+        - name: decision
+          in: query
+          schema: { $ref: '#/components/schemas/ModerationDecision' }
+        - name: moderator_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: object_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: from
+          in: query
+          description: Включительная нижняя граница.
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          description: Исключительная верхняя граница.
+          schema: { type: string, format: date-time }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Записи журнала
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModerationLogPage' }
+        '401': { $ref: '#/components/responses/LogError' }
+        '403': { $ref: '#/components/responses/LogError' }
+        '422': { $ref: '#/components/responses/LogError' }
+  /v1/moderation/log/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getModerationLogEntry
+      responses:
+        '200':
+          description: Запись журнала и заявка или жалоба
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModerationLogEntryDetail' }
+        '401': { $ref: '#/components/responses/LogError' }
+        '403': { $ref: '#/components/responses/LogError' }
+        '404': { $ref: '#/components/responses/LogError' }
 components:
   securitySchemes:
     BearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
   responses:
     ComplaintApiError:
       description: Ошибка Moderation
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    LogError:
+      description: Ошибка API
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
@@ -349,3 +411,38 @@ components:
       properties:
         decision: { type: string, enum: [confirm, reject, extra_check] }
         comment: { type: string, maxLength: 1000 }
+
+    ModerationActionType:
+      type: string
+      enum: [application, complaint]
+    ModerationDecision:
+      type: string
+      enum: [approved, rejected, confirmed, extra_check]
+    ModerationLogEntry:
+      type: object
+      required: [id, moderator_id, action_type, object_id, decision, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        moderator_id: { type: string, format: uuid }
+        action_type: { $ref: '#/components/schemas/ModerationActionType' }
+        object_id: { type: string, format: uuid }
+        decision: { $ref: '#/components/schemas/ModerationDecision' }
+        comment: { type: string, nullable: true }
+        created_at: { type: string, format: date-time }
+    ModerationLogEntryDetail:
+      allOf:
+        - $ref: '#/components/schemas/ModerationLogEntry'
+        - type: object
+          properties:
+            application: { $ref: '#/components/schemas/Application' }
+            complaint: { $ref: '#/components/schemas/ModeratorComplaint' }
+    ModerationLogPage:
+      type: object
+      required: [items, total, page, size]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ModerationLogEntry' }
+        total: { type: integer }
+        page: { type: integer }
+        size: { type: integer }

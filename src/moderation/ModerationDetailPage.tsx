@@ -4,6 +4,8 @@ import { moderationApi } from '../api/client';
 import type { Application } from './model';
 import { applicationTitle, decisionBody, formatDateTime, formatMoney, moderationError, statusLabel, typeLabel, validateRejection } from './model';
 
+import { historyLink } from './log/model';
+
 type Decision = 'approve' | 'reject';
 
 export function ModerationDetailPage() {
@@ -99,7 +101,7 @@ export function ModerationDetailPage() {
             {Object.entries(item.club_page.contacts).map(([key,value])=><Info key={key} label={key} value={value}/>)}</div></>}
           {item.moderator_comment && <div className="mod-comment"><strong>Комментарий модератора</strong><p>{item.moderator_comment}</p></div>}
         </section>
-        <aside className="mod-surface mod-decision-panel"><h2>Решение модератора</h2><p className="mod-muted">Проверьте содержание заявки перед решением.</p>
+        <aside className="mod-surface mod-decision-panel"><h2>Решение модератора</h2><Link className="mod-outline-button" to={historyLink('application',item.id)}>История решений</Link><p className="mod-muted">Проверьте содержание заявки перед решением.</p>
           {item.status === 'on_review' ? <><button className="mod-action" type="button" onClick={()=>openDecision('approve')}>Одобрить заявку</button>
             <button className="mod-danger-outline" type="button" onClick={()=>openDecision('reject')}>Отклонить заявку</button>
             <small>Отказ возможен только с объяснением причины.</small></>
