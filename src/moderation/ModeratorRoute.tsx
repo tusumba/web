@@ -8,7 +8,7 @@ export function ModeratorRoute() {
   if (status !== 'authenticated') return null; // внешний ProtectedRoute перенаправит на /login
   if (!roles.includes('moderator')) return <main className="mod-denied">
     <div className="mod-surface"><span className="mod-kicker">Доступ ограничен</span><h1>Только для модераторов</h1>
-      <p>Для просмотра заявок необходима роль moderator. Если права недавно изменились, выйдите и войдите заново.</p>
+      <p>Для просмотра заявок и жалоб необходима роль moderator. Если права недавно изменились, выйдите и войдите заново.</p>
       <Link className="mod-action" to="/account">Вернуться в личный кабинет</Link></div>
   </main>;
   return <Outlet />;

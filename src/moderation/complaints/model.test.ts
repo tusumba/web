@@ -1,0 +1,21 @@
+import { describe,expect,it } from 'vitest';
+import { actions,apiError,decisionBody,readFilters,searchFor,queryFor,lastPage,noticeFor,isId } from './model';
+const id='11111111-2222-3333-4444-555555555555';
+describe('complaints: filters and decisions',()=>{
+  it('defaults to both unresolved statuses',()=>expect(queryFor(readFilters(''))).toEqual({status:['new','extra_check'],page:1,size:20}));
+  it('combines all statuses, object and page',()=>expect(queryFor(readFilters(`?filter=all&type=club&target_id=${id}&page=2`))).toEqual({status:['new','extra_check','true','false'],target_type:'club',target_id:id,page:2,size:20}));
+  it('preserves string false status',()=>expect(queryFor(readFilters('?filter=false')).status).toEqual(['false']));
+  it('restores filters on return',()=>{const f=readFilters(`?filter=new&type=event&target_id=${id}&page=3`);expect(readFilters(searchFor(f))).toEqual(f);});
+  it('normalizes invalid parameters',()=>expect(readFilters('?filter=x&type=x&page=-1&target_id=x')).toEqual(readFilters('')));
+  it('corrects pagination after processing the last item',()=>expect(lastPage(20,20)).toBe(1));
+  it('allows three choices for new',()=>expect(actions('new')).toEqual(['confirm','reject','extra_check']));
+  it('allows only final decisions for extra_check',()=>expect(actions('extra_check')).toEqual(['confirm','reject']));
+  it('locks final complaints',()=>{expect(actions('true')).toEqual([]);expect(actions('false')).toEqual([]);});
+  it('allows rejection without a comment',()=>expect(decisionBody('new','reject','  ')).toEqual({decision:'reject'}));
+  it('trims comments',()=>expect(decisionBody('new','confirm','  test  ')).toEqual({decision:'confirm',comment:'test'}));
+  it('rejects long comments',()=>expect(()=>decisionBody('new','confirm','x'.repeat(1001))).toThrow());
+  it('rejects repeated extra check',()=>expect(()=>decisionBody('extra_check','extra_check','')).toThrow());
+  it('rejects repeated final decision',()=>expect(()=>decisionBody('false','confirm','')).toThrow());
+  it('preserves conflict status and validation text',()=>{expect(apiError(409,null,'decision').status).toBe(409);expect(apiError(422,{error:{message:'Ошибка поля'}},'decision').message).toBe('Ошибка поля');});
+  it('distinguishes success messages and valid UUID',()=>{expect(noticeFor('confirm')).not.toBe(noticeFor('reject'));expect(isId(id)).toBe(true);expect(isId('bad')).toBe(false);});
+});

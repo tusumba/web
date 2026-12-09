@@ -1,11 +1,12 @@
 openapi: 3.0.3
 info:
-  title: Tusumba Moderation API (web slice #19065)
+  title: Tusumba Moderation API (web slice #19065, #19726)
   version: 1.0.0
   description: |
     Срез согласованного API из tusumba/moderation-service/docs/openapi.yaml (main).
     Источник истины — полная спецификация в репозитории moderation-service.
-    В срез входят только чтение заявок и принятие решения модератором.
+    В срез входят очереди, карточки и решения по заявкам и жалобам.
+    Жалобы сверены с blob ebb3fe01a87dbbe90155e22bfd53ef2ab6c5a800.
 servers:
   - url: /
 security:
@@ -122,9 +123,92 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+  /v1/moderation/complaints:
+    get:
+      operationId: listComplaintsForModeration
+      description: Новые и на дополнительной проверке, старые первыми. Только moderator.
+      parameters:
+        - name: status
+          in: query
+          style: form
+          explode: true
+          schema:
+            type: array
+            items: { $ref: '#/components/schemas/ComplaintStatus' }
+            default: ['new', 'extra_check']
+        - name: target_type
+          in: query
+          schema: { $ref: '#/components/schemas/ComplaintTargetType' }
+        - name: target_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Страница жалоб, без снимков текста
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModeratorComplaintPage' }
+        '401': { $ref: '#/components/responses/ComplaintApiError' }
+        '403': { $ref: '#/components/responses/ComplaintApiError' }
+        '422': { $ref: '#/components/responses/ComplaintApiError' }
+  /v1/moderation/complaints/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getComplaintForModeration
+      description: Снимок текста на момент жалобы; может отсутствовать при сбое Events.
+      responses:
+        '200':
+          description: Карточка жалобы
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModeratorComplaint' }
+        '401': { $ref: '#/components/responses/ComplaintApiError' }
+        '403': { $ref: '#/components/responses/ComplaintApiError' }
+        '404': { $ref: '#/components/responses/ComplaintApiError' }
+  /v1/moderation/complaints/{id}/decision:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: decideComplaint
+      description: confirm/reject для new и extra_check; extra_check только для new.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ComplaintDecisionRequest' }
+      responses:
+        '200':
+          description: Решение сохранено
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModeratorComplaint' }
+        '401': { $ref: '#/components/responses/ComplaintApiError' }
+        '403': { $ref: '#/components/responses/ComplaintApiError' }
+        '404': { $ref: '#/components/responses/ComplaintApiError' }
+        '409': { $ref: '#/components/responses/ComplaintApiError' }
+        '422': { $ref: '#/components/responses/ComplaintApiError' }
 components:
   securitySchemes:
     BearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    ComplaintApiError:
+      description: Ошибка Moderation
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
   schemas:
     ApplicationStatus:
       type: string
@@ -209,3 +293,59 @@ components:
                 properties:
                   field: { type: string }
                   message: { type: string }
+    ComplaintTargetType:
+      type: string
+      enum: [event, club]
+    ComplaintReason:
+      type: string
+      enum: [fraud, misleading_info, offensive, prohibited_content, spam, other]
+    ComplaintStatus:
+      type: string
+      enum: ['new', 'extra_check', 'false', 'true']
+    TargetSnapshot:
+      type: object
+      required: [version_id, version_no, title]
+      properties:
+        version_id: { type: string, format: uuid }
+        version_no: { type: integer }
+        title: { type: string }
+        description: { type: string, nullable: true }
+        meeting_place: { type: string, nullable: true }
+        schedule: { type: string, nullable: true }
+        contacts:
+          type: object
+          additionalProperties: { type: string }
+        edited_at: { type: string, format: date-time }
+    ModeratorComplaint:
+      type: object
+      required: [id, target_type, target_id, target_version_id, author_user_id, reason, status, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        target_type: { $ref: '#/components/schemas/ComplaintTargetType' }
+        target_id: { type: string, format: uuid }
+        target_version_id: { type: string, format: uuid }
+        author_user_id: { type: string, format: uuid }
+        reason: { $ref: '#/components/schemas/ComplaintReason' }
+        comment: { type: string, nullable: true }
+        status: { $ref: '#/components/schemas/ComplaintStatus' }
+        moderator_comment: { type: string, nullable: true }
+        processed_by: { type: string, format: uuid, nullable: true }
+        created_at: { type: string, format: date-time }
+        processed_at: { type: string, format: date-time, nullable: true }
+        target_snapshot: { $ref: '#/components/schemas/TargetSnapshot' }
+    ModeratorComplaintPage:
+      type: object
+      required: [items, total, page, size]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ModeratorComplaint' }
+        total: { type: integer }
+        page: { type: integer }
+        size: { type: integer }
+    ComplaintDecisionRequest:
+      type: object
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [confirm, reject, extra_check] }
+        comment: { type: string, maxLength: 1000 }

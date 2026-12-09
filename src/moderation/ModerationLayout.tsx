@@ -14,7 +14,8 @@ export function ModerationLayout() {
     </header>
     <div className="mod-layout">
       <nav className="mod-sidebar" aria-label="Навигация модератора">
-        <NavLink to="/moderation/applications" end className={({isActive})=>isActive?'mod-nav-link active':'mod-nav-link'}>Очередь заявок</NavLink>
+        <NavLink to="/moderation/applications" className={({isActive})=>isActive?'mod-nav-link active':'mod-nav-link'}>Очередь заявок</NavLink>
+        <NavLink to="/moderation/complaints" className={({isActive})=>isActive?'mod-nav-link active':'mod-nav-link'}>Очередь жалоб</NavLink>
         <Link className="mod-nav-link" to="/account">Личный кабинет</Link>
       </nav>
       <main className="mod-content"><Outlet /></main>
