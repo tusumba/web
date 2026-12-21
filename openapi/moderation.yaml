@@ -1,0 +1,448 @@
+openapi: 3.0.3
+info:
+  title: Tusumba Moderation API (web slice #19065, #19726, #19727)
+  version: 1.0.0
+  description: |
+    Срез согласованного API из tusumba/moderation-service/docs/openapi.yaml (main).
+    Источник истины — полная спецификация в репозитории moderation-service.
+    В срез входят очереди, карточки, решения по заявкам и жалобам и журнал действий.
+    Жалобы сверены с blob ebb3fe01a87dbbe90155e22bfd53ef2ab6c5a800.
+servers:
+  - url: /
+security:
+  - BearerAuth: []
+paths:
+  /v1/moderation/applications:
+    get:
+      operationId: listApplicationsForModeration
+      description: По умолчанию on_review, старые первыми. Только moderator.
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/ApplicationStatus'
+        - name: type
+          in: query
+          schema:
+            $ref: '#/components/schemas/ApplicationType'
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Страница заявок
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApplicationPage' }
+        '401':
+          description: Не авторизован
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Требуется роль moderator
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /v1/moderation/applications/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getApplicationForModeration
+      responses:
+        '200':
+          description: Карточка заявки
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Application' }
+        '401':
+          description: Не авторизован
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Требуется роль moderator
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: Заявка не найдена
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /v1/moderation/applications/{id}/decision:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: decideApplication
+      description: |
+        Решение только для on_review. При 409 заявка уже обработана другим модератором.
+        При отказе comment обязателен и до 1000 символов.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ApplicationDecisionRequest' }
+      responses:
+        '200':
+          description: Решение сохранено
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Application' }
+        '401':
+          description: Не авторизован
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Требуется роль moderator
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: Заявка не найдена
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: Заявка уже обработана
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: Ошибка валидации решения
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /v1/moderation/complaints:
+    get:
+      operationId: listComplaintsForModeration
+      description: Новые и на дополнительной проверке, старые первыми. Только moderator.
+      parameters:
+        - name: status
+          in: query
+          style: form
+          explode: true
+          schema:
+            type: array
+            items: { $ref: '#/components/schemas/ComplaintStatus' }
+            default: ['new', 'extra_check']
+        - name: target_type
+          in: query
+          schema: { $ref: '#/components/schemas/ComplaintTargetType' }
+        - name: target_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Страница жалоб, без снимков текста
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModeratorComplaintPage' }
+        '401': { $ref: '#/components/responses/ComplaintApiError' }
+        '403': { $ref: '#/components/responses/ComplaintApiError' }
+        '422': { $ref: '#/components/responses/ComplaintApiError' }
+  /v1/moderation/complaints/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getComplaintForModeration
+      description: Снимок текста на момент жалобы; может отсутствовать при сбое Events.
+      responses:
+        '200':
+          description: Карточка жалобы
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModeratorComplaint' }
+        '401': { $ref: '#/components/responses/ComplaintApiError' }
+        '403': { $ref: '#/components/responses/ComplaintApiError' }
+        '404': { $ref: '#/components/responses/ComplaintApiError' }
+  /v1/moderation/complaints/{id}/decision:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: decideComplaint
+      description: confirm/reject для new и extra_check; extra_check только для new.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ComplaintDecisionRequest' }
+      responses:
+        '200':
+          description: Решение сохранено
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModeratorComplaint' }
+        '401': { $ref: '#/components/responses/ComplaintApiError' }
+        '403': { $ref: '#/components/responses/ComplaintApiError' }
+        '404': { $ref: '#/components/responses/ComplaintApiError' }
+        '409': { $ref: '#/components/responses/ComplaintApiError' }
+        '422': { $ref: '#/components/responses/ComplaintApiError' }
+  /v1/moderation/log:
+    get:
+      operationId: listModerationLog
+      description: Новые записи первыми, фильтры применяются одновременно.
+      parameters:
+        - name: action_type
+          in: query
+          schema: { $ref: '#/components/schemas/ModerationActionType' }
+        - name: decision
+          in: query
+          schema: { $ref: '#/components/schemas/ModerationDecision' }
+        - name: moderator_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: object_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: from
+          in: query
+          description: Включительная нижняя граница.
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          description: Исключительная верхняя граница.
+          schema: { type: string, format: date-time }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Записи журнала
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModerationLogPage' }
+        '401': { $ref: '#/components/responses/LogError' }
+        '403': { $ref: '#/components/responses/LogError' }
+        '422': { $ref: '#/components/responses/LogError' }
+  /v1/moderation/log/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getModerationLogEntry
+      responses:
+        '200':
+          description: Запись журнала и заявка или жалоба
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModerationLogEntryDetail' }
+        '401': { $ref: '#/components/responses/LogError' }
+        '403': { $ref: '#/components/responses/LogError' }
+        '404': { $ref: '#/components/responses/LogError' }
+components:
+  securitySchemes:
+    BearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    ComplaintApiError:
+      description: Ошибка Moderation
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    LogError:
+      description: Ошибка API
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    ApplicationStatus:
+      type: string
+      enum: [on_review, approved, rejected]
+    ApplicationType:
+      type: string
+      enum: [event, club_page]
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount: { type: integer, minimum: 0 }
+        currency: { type: string, enum: [RUB] }
+    EventApplicationData:
+      type: object
+      required: [title, description, date, place_address, is_free]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 255 }
+        description: { type: string, minLength: 1, maxLength: 1000 }
+        date: { type: string, format: date }
+        place_address: { type: string, minLength: 1, maxLength: 500 }
+        is_free: { type: boolean }
+        price: { $ref: '#/components/schemas/Money' }
+    ClubPageApplicationData:
+      type: object
+      required: [name, description]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 255 }
+        description: { type: string, minLength: 1, maxLength: 1000 }
+        meeting_place: { type: string, maxLength: 500 }
+        schedule: { type: string, maxLength: 1000 }
+        contacts:
+          type: object
+          additionalProperties: { type: string }
+    Application:
+      type: object
+      required: [id, type, author_user_id, status, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        type: { $ref: '#/components/schemas/ApplicationType' }
+        author_user_id: { type: string, format: uuid }
+        club_id: { type: string, format: uuid, nullable: true }
+        event: { $ref: '#/components/schemas/EventApplicationData' }
+        club_page: { $ref: '#/components/schemas/ClubPageApplicationData' }
+        status: { $ref: '#/components/schemas/ApplicationStatus' }
+        moderator_comment: { type: string, nullable: true }
+        result_object_id: { type: string, format: uuid, nullable: true }
+        processed_by: { type: string, format: uuid, nullable: true }
+        created_at: { type: string, format: date-time }
+        processed_at: { type: string, format: date-time, nullable: true }
+    ApplicationPage:
+      type: object
+      required: [items, total, page, size]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Application' }
+        total: { type: integer }
+        page: { type: integer }
+        size: { type: integer }
+    ApplicationDecisionRequest:
+      type: object
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [approve, reject] }
+        comment: { type: string, maxLength: 1000 }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details:
+              type: array
+              items:
+                type: object
+                required: [field, message]
+                properties:
+                  field: { type: string }
+                  message: { type: string }
+    ComplaintTargetType:
+      type: string
+      enum: [event, club]
+    ComplaintReason:
+      type: string
+      enum: [fraud, misleading_info, offensive, prohibited_content, spam, other]
+    ComplaintStatus:
+      type: string
+      enum: ['new', 'extra_check', 'false', 'true']
+    TargetSnapshot:
+      type: object
+      required: [version_id, version_no, title]
+      properties:
+        version_id: { type: string, format: uuid }
+        version_no: { type: integer }
+        title: { type: string }
+        description: { type: string, nullable: true }
+        meeting_place: { type: string, nullable: true }
+        schedule: { type: string, nullable: true }
+        contacts:
+          type: object
+          additionalProperties: { type: string }
+        edited_at: { type: string, format: date-time }
+    ModeratorComplaint:
+      type: object
+      required: [id, target_type, target_id, target_version_id, author_user_id, reason, status, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        target_type: { $ref: '#/components/schemas/ComplaintTargetType' }
+        target_id: { type: string, format: uuid }
+        target_version_id: { type: string, format: uuid }
+        author_user_id: { type: string, format: uuid }
+        reason: { $ref: '#/components/schemas/ComplaintReason' }
+        comment: { type: string, nullable: true }
+        status: { $ref: '#/components/schemas/ComplaintStatus' }
+        moderator_comment: { type: string, nullable: true }
+        processed_by: { type: string, format: uuid, nullable: true }
+        created_at: { type: string, format: date-time }
+        processed_at: { type: string, format: date-time, nullable: true }
+        target_snapshot: { $ref: '#/components/schemas/TargetSnapshot' }
+    ModeratorComplaintPage:
+      type: object
+      required: [items, total, page, size]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ModeratorComplaint' }
+        total: { type: integer }
+        page: { type: integer }
+        size: { type: integer }
+    ComplaintDecisionRequest:
+      type: object
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [confirm, reject, extra_check] }
+        comment: { type: string, maxLength: 1000 }
+
+    ModerationActionType:
+      type: string
+      enum: [application, complaint]
+    ModerationDecision:
+      type: string
+      enum: [approved, rejected, confirmed, extra_check]
+    ModerationLogEntry:
+      type: object
+      required: [id, moderator_id, action_type, object_id, decision, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        moderator_id: { type: string, format: uuid }
+        action_type: { $ref: '#/components/schemas/ModerationActionType' }
+        object_id: { type: string, format: uuid }
+        decision: { $ref: '#/components/schemas/ModerationDecision' }
+        comment: { type: string, nullable: true }
+        created_at: { type: string, format: date-time }
+    ModerationLogEntryDetail:
+      allOf:
+        - $ref: '#/components/schemas/ModerationLogEntry'
+        - type: object
+          properties:
+            application: { $ref: '#/components/schemas/Application' }
+            complaint: { $ref: '#/components/schemas/ModeratorComplaint' }
+    ModerationLogPage:
+      type: object
+      required: [items, total, page, size]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ModerationLogEntry' }
+        total: { type: integer }
+        page: { type: integer }
+        size: { type: integer }

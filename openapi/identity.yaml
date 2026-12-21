@@ -1,0 +1,506 @@
+openapi: 3.0.3
+info:
+  title: Tusumba Identity API (auth and account subset)
+  version: 1.0.0
+  description: >
+    Авторизация, профиль, друзья и заявки из tusumba/identity-service/docs/openapi.yaml.
+paths:
+  /v1/me:
+    get:
+      operationId: getMe
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Профиль текущего пользователя
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserPrivate' }
+        '401': { $ref: '#/components/responses/ApiError' }
+        '500': { $ref: '#/components/responses/ApiError' }
+  /v1/me/friends:
+    get:
+      operationId: listMyFriends
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Страница списка друзей
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FriendList'
+        '422':
+          $ref: '#/components/responses/ApiError'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '500':
+          $ref: '#/components/responses/ApiError'
+  /v1/users:
+    get:
+      operationId: searchUsers
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: query
+        in: query
+        required: true
+        description: Строка поиска по нику
+        schema:
+          type: string
+          minLength: 2
+          maxLength: 32
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Страница найденных пользователей
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserList'
+        '422':
+          $ref: '#/components/responses/ApiError'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '500':
+          $ref: '#/components/responses/ApiError'
+  /v1/friend-requests:
+    get:
+      operationId: listFriendRequests
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: direction
+        in: query
+        description: incoming - входящие запросы, outgoing - отправленные запросы
+        schema:
+          type: string
+          enum:
+          - incoming
+          - outgoing
+          default: incoming
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Страница запросов в друзья
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FriendRequestList'
+        '422':
+          $ref: '#/components/responses/ApiError'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '500':
+          $ref: '#/components/responses/ApiError'
+    post:
+      operationId: createFriendRequest
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecipientRequest'
+      responses:
+        '201':
+          description: Запрос в друзья отправлен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FriendRequest'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '404':
+          $ref: '#/components/responses/ApiError'
+        '409':
+          $ref: '#/components/responses/ApiError'
+        '422':
+          $ref: '#/components/responses/ApiError'
+        '500':
+          $ref: '#/components/responses/ApiError'
+  /v1/friend-requests/{id}/accept:
+    post:
+      operationId: acceptFriendRequest
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/FriendRequestId'
+      responses:
+        '200':
+          description: Запрос принят
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FriendRequest'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '404':
+          $ref: '#/components/responses/ApiError'
+        '409':
+          $ref: '#/components/responses/ApiError'
+        '500':
+          $ref: '#/components/responses/ApiError'
+  /v1/friend-requests/{id}/decline:
+    post:
+      operationId: declineFriendRequest
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/FriendRequestId'
+      responses:
+        '200':
+          description: Запрос отклонён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FriendRequest'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '404':
+          $ref: '#/components/responses/ApiError'
+        '409':
+          $ref: '#/components/responses/ApiError'
+        '500':
+          $ref: '#/components/responses/ApiError'
+  /v1/auth/register:
+    post:
+      operationId: register
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '422':
+          $ref: '#/components/responses/ApiError'
+        '409':
+          $ref: '#/components/responses/ApiError'
+        '500':
+          $ref: '#/components/responses/ApiError'
+  /v1/auth/login:
+    post:
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Вход выполнен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '422':
+          $ref: '#/components/responses/ApiError'
+        '500':
+          $ref: '#/components/responses/ApiError'
+  /v1/auth/refresh:
+    post:
+      operationId: refreshToken
+      description: Обмен refresh JWT на новую пару с немедленной ротацией refresh.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '200':
+          description: Новая пара токенов
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+        '401':
+          $ref: '#/components/responses/ApiError'
+  /v1/auth/logout:
+    post:
+      operationId: logout
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '204':
+          description: Сессия отозвана
+        '401':
+          $ref: '#/components/responses/ApiError'
+components:
+  parameters:
+    Page:
+      name: page
+      in: query
+      description: Номер страницы, с 1
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    Size:
+      name: size
+      in: query
+      description: Размер страницы
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    FriendRequestId:
+      name: id
+      in: path
+      required: true
+      description: Идентификатор запроса в друзья (friend_requests.id)
+      schema:
+        type: string
+        format: uuid
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    ApiError:
+      description: Ошибка сервера
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+  schemas:
+    LoginRequest:
+      type: object
+      required: [login, password]
+      properties:
+        login:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+          format: password
+    RegisterRequest:
+      type: object
+      required: [email, password, nickname]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 128
+        nickname:
+          type: string
+          minLength: 3
+          maxLength: 32
+          pattern: '^[A-Za-z0-9_.-]+$'
+    RefreshRequest:
+      type: object
+      required: [refresh_token]
+      properties:
+        refresh_token:
+          type: string
+    TokenPair:
+      type: object
+      required: [access_token, refresh_token, expires_in]
+      properties:
+        access_token: { type: string }
+        refresh_token: { type: string }
+        expires_in: { type: integer }
+    UserPublic:
+      type: object
+      description: Публичные данные пользователя, без email
+      required:
+      - id
+      - nickname
+      properties:
+        id:
+          type: string
+          format: uuid
+        nickname:
+          type: string
+    RecipientRequest:
+      type: object
+      description: Адресат запроса в друзья или приглашения
+      required:
+      - to_user_id
+      properties:
+        to_user_id:
+          type: string
+          format: uuid
+    FriendRequest:
+      type: object
+      required:
+      - id
+      - from_user
+      - to_user
+      - status
+      - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        from_user:
+          $ref: '#/components/schemas/UserPublic'
+        to_user:
+          $ref: '#/components/schemas/UserPublic'
+        status:
+          type: string
+          enum:
+          - pending
+          - accepted
+          - declined
+        created_at:
+          type: string
+          format: date-time
+    Friend:
+      type: object
+      required:
+      - user
+      - since
+      properties:
+        user:
+          $ref: '#/components/schemas/UserPublic'
+        since:
+          type: string
+          format: date-time
+          description: Когда пользователи стали друзьями (friendships.created_at)
+    UserSearchItem:
+      description: Найденный пользователь со статусом дружбы с текущим пользователем
+      allOf:
+      - $ref: '#/components/schemas/UserPublic'
+      - type: object
+        required:
+        - friendship_status
+        - friend_request_id
+        properties:
+          friendship_status:
+            type: string
+            enum:
+            - none
+            - request_sent
+            - request_received
+            - friends
+            description: 'none - не друзья, ожидающих запросов нет, можно отправить запрос;
+
+              request_sent - текущий пользователь отправил запрос, ждёт ответа;
+
+              request_received - этот пользователь отправил запрос текущему;
+
+              friends - уже друзья.
+
+              '
+          friend_request_id:
+            type: string
+            format: uuid
+            nullable: true
+            description: 'Id ожидающего запроса при request_sent и request_received, иначе null.
+
+              При request_received по нему можно сразу принять или отклонить запрос.
+
+              '
+    PageInfo:
+      type: object
+      required:
+      - total
+      - page
+      - size
+      properties:
+        total:
+          type: integer
+          description: Всего элементов
+        page:
+          type: integer
+        size:
+          type: integer
+    FriendList:
+      allOf:
+      - $ref: '#/components/schemas/PageInfo'
+      - type: object
+        required:
+        - items
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/Friend'
+    UserList:
+      allOf:
+      - $ref: '#/components/schemas/PageInfo'
+      - type: object
+        required:
+        - items
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/UserSearchItem'
+    FriendRequestList:
+      allOf:
+      - $ref: '#/components/schemas/PageInfo'
+      - type: object
+        required:
+        - items
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/FriendRequest'
+    UserPrivate:
+      type: object
+      required: [id, email, nickname, global_role, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        nickname: { type: string }
+        global_role:
+          type: string
+          enum: [user, moderator]
+        created_at: { type: string, format: date-time }
+    AuthResponse:
+      allOf:
+        - $ref: '#/components/schemas/TokenPair'
+        - type: object
+          required: [user]
+          properties:
+            user:
+              $ref: '#/components/schemas/UserPrivate'
+    ApiError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details:
+              type: array
+              items:
+                type: object
+                required: [field, message]
+                properties:
+                  field: { type: string }
+                  message: { type: string }
