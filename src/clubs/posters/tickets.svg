@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240">
+  <path fill="#4034a0" d="M0 0h480v240H0z"/>
+  <path fill="#7665f4" d="M0 16q119 93 237 23t243 0v134q-90 100-214 24T0 228z"/>
+  <circle cx="254" cy="122" r="98" fill="#998aff"/>
+  <defs><path id="pass" d="M119 67h243v34a18 18 0 0 0 0 36v34H119v-34a18 18 0 0 0 0-36z"/></defs>
+  <use href="#pass" fill="#f9b953" transform="rotate(17 240 120)"/>
+  <g transform="rotate(-15 240 120)">
+    <use href="#pass" fill="#108c84" y="6"/><use href="#pass" fill="#88ffe4"/>
+    <path d="M295 69v102" stroke="#16968c" stroke-dasharray="8 6" stroke-width="4"/>
+    <path fill="#295097" d="m213 81 12 23 25 4-18 19 4 25-23-12-23 12 4-25-18-19 25-4z"/>
+    <path d="M315 97v44m10-44v44m7-44v44" stroke="#295097" stroke-width="4"/>
+  </g>
+  <path fill="#fff5a8" d="m108 40 6 19 20 6-20 6-6 19-6-19-19-6 19-6zM408 107l5 14 14 4-14 5-5 14-5-14-14-5 14-4zM43 149l5 14 14 4-14 5-5 14-5-14-14-5 14-4z"/>
+</svg>

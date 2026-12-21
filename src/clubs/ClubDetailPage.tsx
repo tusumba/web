@@ -53,7 +53,7 @@ function ClubPageContent({ id, back }: {id: string; back: string}) {
   const club = resource.data;
   const contacts = Object.entries(club.contacts ?? {}).filter(([, value]) => typeof value === 'string' && value.trim());
   return <>
-    <section className="club-detail-hero"><ClubCover name={club.name} photo={club.photo_url}/><div><p className="clubs-kicker">СЕКЦИЯ</p><h1>{club.name}</h1><p className="clubs-muted">Актуальная страница сообщества</p></div></section>
+    <section className="club-detail-hero"><ClubCover name={club.name} photo={club.photo_url}/><div><p className="clubs-kicker">СЕКЦИЯ</p><h1>{club.name}</h1></div></section>
     <div className="club-detail-grid">
       <section className="club-panel"><h2>О секции</h2><p className="club-preserve">{club.description}</p></section>
       <section className="club-panel"><h2>Встречи и контакты</h2><dl className="club-info"><dt>Место встреч</dt><dd>{club.meeting_place?.trim() || 'Не указано'}</dd><dt>Расписание</dt><dd>{club.schedule?.trim() || 'Не указано'}</dd><dt>Контакты</dt><dd>{contacts.length ? <ul className="club-contacts">{contacts.map(([channel, value]) => <li key={channel}><strong>{channel}: </strong>{value}</li>)}</ul> : 'Не указаны'}</dd></dl></section>

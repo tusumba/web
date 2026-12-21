@@ -1,3 +1,4 @@
+import { AuthAside } from '../components/AuthAside';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
@@ -41,22 +42,13 @@ export function LoginPage() {
 
   return (
     <main className="auth-layout">
-      <section className="auth-aside" aria-label="О Tusumba">
-        <div className="brand brand-inverse"><span className="brand-icon" /> tusumba</div>
-        <div className="aside-text">
-          <p className="eyebrow">ЖИВИ ЯРЧЕ КАЖДЫЙ ДЕНЬ</p>
-          <h1>Мир интересного совсем рядом.</h1>
-          <p>Ищи события и секции, находи друзей и открывай новые увлечения вместе с Tusumba.</p>
-          <div className="aside-card"><strong>Куда сходить в выходные?</strong><span>Подборка интересных событий и занятий</span></div>
-        </div>
-        <span className="aside-footer">TUSUMBA / СОБЫТИЯ И СЕКЦИИ</span>
-      </section>
+      <AuthAside />
       <section className="auth-main">
         <div className="mobile-brand brand"><span className="brand-icon" /> tusumba</div>
         <div className="form-wrap">
           <p className="eyebrow teal">ДОБРО ПОЖАЛОВАТЬ</p>
           <h2>С возвращением!</h2>
-          <p className="muted intro">Войди, чтобы продолжить находить события и управлять своими записями.</p>
+          <p className="muted intro">Войди, чтобы увидеть свои билеты, записи и друзей.</p>
           {logoutFailed && <p className="form-error" role="alert">Вы вышли на этом устройстве. Сервер не подтвердил завершение сессии.</p>}
           <form onSubmit={(event) => void handleSubmit(event)} noValidate>
             <label htmlFor="login">Электронная почта или ник</label>

@@ -1,3 +1,4 @@
+import { Glyph } from '../components/Glyph';
 import { useCallback } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { ClubCover, ErrorState, Loading } from '../clubs/components';
@@ -20,10 +21,36 @@ function EventContent({id, back}: {id: string; back: string}) {
   const event = resource.data;
   const organizer = event.organizer;
   return <>
-    <section className="club-detail-hero"><ClubCover name={event.title} photo={event.photo_url}/><div><p className="clubs-kicker">МЕРОПРИЯТИЕ</p><h1>{event.title}</h1><div className="event-chips"><span className="club-chip">{eventPrice(event)}</span><span className="event-status">{STATUS_LABELS[event.status]}</span></div></div></section>
-    {!event.is_free && <TicketPanel event={event}/>}
-    <div className="club-detail-grid"><section className="club-panel"><h2>О мероприятии</h2><p className="club-preserve">{event.description}</p></section><section className="club-panel"><h2>Информация</h2><dl className="club-info"><dt>Дата</dt><dd>{formatDate(event.date)}</dd><dt>Место проведения</dt><dd>{event.place_address}</dd><dt>Стоимость</dt><dd>{eventPrice(event)}</dd><dt>Организатор</dt><dd>{organizer.type === 'club' ? organizer.club_id && isClubId(organizer.club_id) ? <Link className="event-link" to={`/clubs/${organizer.club_id}`}>{organizer.club_name || 'Секция'}</Link> : organizer.club_name || 'Секция' : 'Пользователь Tusumba'}{organizer.type === 'user' && organizer.user_id && <span className="event-organizer-id">ID: {organizer.user_id}</span>}</dd></dl></section></div>
-    {event.is_free && <RegistrationPanel event={event}/>}
+    <section className="club-detail-hero event-summary">
+      <ClubCover name={event.title} photo={event.photo_url}/>
+      <div>
+        <div className="event-chips">
+          <span className="club-chip">{eventPrice(event)}</span>
+          <span className={'event-status ' + event.status}>{STATUS_LABELS[event.status]}</span>
+        </div>
+        <h1>{event.title}</h1>
+        <p><Glyph name="calendar"/><time dateTime={event.date}>{formatDate(event.date)}</time></p>
+        <p><Glyph name="pin"/><span>{event.place_address}</span></p>
+      </div>
+    </section>
+    {event.is_free ? <RegistrationPanel event={event}/> : <TicketPanel event={event}/>}
+    <div className="club-detail-grid">
+      <section className="club-panel">
+        <h2>О мероприятии</h2>
+        <p className="club-preserve">{event.description}</p>
+      </section>
+      <section className="club-panel">
+        <h2>Организатор</h2>
+        <p className="club-preserve">
+          {organizer.type === 'club'
+            ? organizer.club_id && isClubId(organizer.club_id)
+              ? <Link className="event-link" to={`/clubs/${organizer.club_id}`}>{organizer.club_name || 'Секция'}</Link>
+              : organizer.club_name || 'Секция'
+            : 'Пользователь Tusumba'}
+          {organizer.type === 'user' && organizer.user_id && <span className="event-organizer-id">ID: {organizer.user_id}</span>}
+        </p>
+      </section>
+    </div>
   </>;
 }
 export function EventDetailPage() {

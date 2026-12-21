@@ -1,3 +1,4 @@
+import { Glyph } from '../components/Glyph';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { ErrorState, Loading, Pagination } from '../clubs/components';
@@ -45,11 +46,11 @@ function SearchForm({ query, search }: { query: string; search: (value: string) 
     search(value);
   }
   return <form role="search" className="friends-search clubs-search" onSubmit={submit}>
-    <label htmlFor="friend-nickname">Найти по нику</label>
+    <label className="visually-hidden" htmlFor="friend-nickname">Найти по нику</label>
     <div className="clubs-search-row">
-      <input id="friend-nickname" type="search" autoComplete="off" maxLength={32} placeholder="От двух символов"
+      <div className="query-box"><Glyph name="search"/><input id="friend-nickname" type="search" autoComplete="off" maxLength={32} placeholder="Найти по нику"
         aria-invalid={invalid} aria-describedby={invalid ? 'friend-error' : undefined}
-        value={draft} onChange={event => update(event.target.value)}/>
+        value={draft} onChange={event => update(event.target.value)}/></div>
       <button className="clubs-button">Найти</button>
       {query && <Link className="clubs-outline" to={base}>Сбросить</Link>}
     </div>

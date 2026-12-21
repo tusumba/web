@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" fill="none">
+  <defs>
+    <linearGradient id="bg" x2=".7" y2="1"><stop stop-color="#2360da"/><stop offset="1" stop-color="#1b1869"/></linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" stroke="#a7dbff" opacity=".29" stroke-width="1.5"/></pattern>
+    <linearGradient id="screen" x2="1" y2="1"><stop stop-color="#173272"/><stop offset="1" stop-color="#101439"/></linearGradient>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h480v240H0z"/><path fill="url(#grid)" d="M0 0h480v240H0z"/>
+  <circle cx="224" cy="124" r="103" fill="#3972f6"/>
+  <circle cx="224" cy="124" r="84" fill="#5788ff"/>
+  <g stroke="#5fead4" stroke-width="2.4"><path d="M0 88h50l19 19h68M0 183h48l28-28h63M368 79h27l22-22h70M363 190h34l22 21h85"/>
+    <circle cx="69" cy="107" r="5" fill="#65eed3"/><circle cx="76" cy="155" r="5" fill="#65eed3"/>
+    <circle cx="416" cy="57" r="4" fill="#65eed3"/><circle cx="397" cy="190" r="4" fill="#65eed3"/>
+  </g>
+  <g transform="rotate(-8 237 122)">
+    <rect x="134" y="52" width="225" height="156" rx="16" fill="#100b4d"/>
+    <rect x="126" y="43" width="225" height="156" rx="16" fill="url(#screen)" stroke="#97e2ff" stroke-width="4"/>
+    <path d="M127 75h222" stroke="#91cbff" stroke-width="3"/>
+    <circle cx="145" cy="59" r="5" fill="#ff779b"/><circle cx="161" cy="59" r="5" fill="#ffda76"/><circle cx="177" cy="59" r="5" fill="#72ffe7"/>
+    <path d="m204 109-30 26 30 25m67-51 30 26-30 25m-21-65-25 79" stroke="#6bffe1" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path fill="#a5ffae" stroke="#131247" stroke-width="5" stroke-linejoin="round" d="m337 137 70 33-27 6 16 26-16 9-16-27-16 20z"/>
+  <path stroke="#bce9ff" stroke-width="3.5" d="M50 41h17v17H50zm344 72h13v13h-13zM85 183h10v10H85z"/>
+  <path d="M102 39v30M87 54h30m245-38v28m-14-14h28m54 108v25m-13-13h26M63 202v18m-9-9h18" stroke="#eefff7" stroke-width="5"/>
+  <path d="m22 146 16-16-16-16M438 84l-13 13 13 13" stroke="#7ea2ff" stroke-width="6"/>
+</svg>

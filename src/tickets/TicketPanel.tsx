@@ -1,3 +1,4 @@
+import { Glyph } from '../components/Glyph';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
@@ -149,7 +150,7 @@ export function TicketPanel({ event }: { event: EventDetail }) {
   const { status } = useAuth();
   const origin = authOrigin(useLocation());
   return <section className="club-panel ticket-panel" aria-label="Билеты">
-    <h2>Билеты</h2>
+    <h2><Glyph name="ticket"/>Билеты</h2>
     {status === 'loading' ? <p role="status">Восстанавливаем сессию…</p>
       : status === 'authenticated' ? <Checkout key={event.id} event={event}/>
       : registrationClosed(event) ? <p>Мероприятие завершено. Продажа закрыта.</p>
