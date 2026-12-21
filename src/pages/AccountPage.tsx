@@ -24,6 +24,9 @@ export function AccountPage() {
         : <ErrorState text="Не удалось загрузить профиль" retry={retry}/>}
     </section>
     <section className="club-panel account-tools" aria-label="Разделы аккаунта">
+      <Link to="/events/new" className="clubs-button">Предложить мероприятие</Link>
+      <Link to="/account/applications" className="clubs-outline">Мои заявки</Link>
+      <Link to="/account/tickets" className="clubs-outline">Мои билеты</Link>
       <Link to="/account/registrations" className="clubs-button">Мои записи</Link>
       <Link to="/account/friends" className="clubs-button">Друзья</Link>
       {roles.includes('moderator') && <Link className="clubs-outline" to="/moderation/applications">Кабинет модератора</Link>}

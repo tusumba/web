@@ -5,7 +5,7 @@ info:
   description: |
     Срез согласованного API из tusumba/moderation-service/docs/openapi.yaml (main).
     Источник истины — полная спецификация в репозитории moderation-service.
-    В срез входят очереди, карточки, решения по заявкам и жалобам и журнал действий.
+    В срез входят подача и просмотр своих заявок, очереди, карточки, решения по заявкам и жалобам и журнал действий.
     Жалобы сверены с blob ebb3fe01a87dbbe90155e22bfd53ef2ab6c5a800.
 servers:
   - url: /
@@ -257,10 +257,123 @@ paths:
         '401': { $ref: '#/components/responses/LogError' }
         '403': { $ref: '#/components/responses/LogError' }
         '404': { $ref: '#/components/responses/LogError' }
+  /v1/applications:
+    post:
+      operationId: createApplication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationCreate'
+            examples:
+              event:
+                summary: Заявка на мероприятие
+                value:
+                  type: event
+                  event:
+                    title: Посвящение в студенты ФИТ
+                    description: Концерт, конкурсы и дискотека для первокурсников.
+                    date: '2026-12-05'
+                    place_address: Новосибирск, ул. Пирогова, 1, Большая актовая аудитория
+                    is_free: true
+              event_from_club:
+                summary: Заявка на мероприятие от имени секции
+                value:
+                  type: event
+                  club_id: 0b8a4f0e-3c55-4d7a-9a51-5d3c0f6c2a10
+                  event:
+                    title: Отчётный концерт музклуба
+                    description: Выступления групп музклуба НГУ.
+                    date: '2026-12-20'
+                    place_address: Новосибирск, ул. Пирогова, 1, Большая актовая аудитория
+                    is_free: false
+                    price:
+                      amount: 30000
+                      currency: RUB
+              club_page:
+                summary: Заявка на страницу секции
+                value:
+                  type: club_page
+                  club_page:
+                    name: Клуб настольных игр
+                    description: Играем в настольные игры каждую пятницу.
+                    meeting_place: Новосибирск, ул. Пирогова, 1, ауд. 3107
+                    schedule: Пятница, 18:00-21:00
+                    contacts:
+                      telegram: '@nsu_boardgames'
+      responses:
+        '201':
+          description: Заявка создана и отправлена на проверку
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '403':
+          $ref: '#/components/responses/ApiError'
+        '404':
+          $ref: '#/components/responses/ApiError'
+        '409':
+          $ref: '#/components/responses/ApiError'
+        '422':
+          $ref: '#/components/responses/ApiError'
+        '503':
+          $ref: '#/components/responses/ApiError'
+  /v1/me/applications:
+    get:
+      operationId: listMyApplications
+      parameters:
+      - name: status
+        in: query
+        required: false
+        description: Только заявки в этом статусе
+        schema:
+          $ref: '#/components/schemas/ApplicationStatus'
+      - name: type
+        in: query
+        required: false
+        description: Только заявки этого типа
+        schema:
+          $ref: '#/components/schemas/ApplicationType'
+      - name: page
+        in: query
+        required: false
+        description: Номер страницы, с 1
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: size
+        in: query
+        required: false
+        description: Размер страницы
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: Список заявок
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationPage'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '422':
+          $ref: '#/components/responses/ApiError'
 components:
   securitySchemes:
     BearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
   responses:
+    ApiError:
+      description: Ошибка обработки заявки
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     ComplaintApiError:
       description: Ошибка Moderation
       content:
@@ -446,3 +559,28 @@ components:
         total: { type: integer }
         page: { type: integer }
         size: { type: integer }
+    ApplicationCreate:
+      type: object
+      description: 'Новая заявка. При `type = event` обязателен блок `event`, при `type = club_page` - блок
+        `club_page`.
+
+        Для платного мероприятия (`event.is_free = false`) обязательна `event.price`.
+
+        '
+      required:
+      - type
+      properties:
+        type:
+          $ref: '#/components/schemas/ApplicationType'
+        club_id:
+          type: string
+          format: uuid
+          description: 'Секция-организатор, если заявка на мероприятие подаётся от имени секции (#18102).
+
+            Только для `type = event`; права администратора секции проверяются у events-service.
+
+            '
+        event:
+          $ref: '#/components/schemas/EventApplicationData'
+        club_page:
+          $ref: '#/components/schemas/ClubPageApplicationData'

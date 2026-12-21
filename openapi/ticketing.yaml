@@ -1,10 +1,10 @@
 openapi: 3.0.3
 info:
-  title: Tusumba Ticketing API (registrations subset)
+  title: Tusumba Ticketing API (web)
   version: 1.0.0
   description: >-
-    Срез операций записи из tusumba/ticketing-service/docs/openapi.yaml,
-    blob a7e01f4910f0ef33aad4742184f0e4e87ed39643 (#19728).
+    Запись, продажа и получение билетов из tusumba/ticketing-service/docs/openapi.yaml,
+    blob 0a0ce5cd63e170efaef0369d91a39017eda2124d.
 security:
   - BearerAuth: []
 paths:
@@ -62,6 +62,186 @@ paths:
               schema: {$ref: '#/components/schemas/RegistrationPage'}
         '401': {$ref: '#/components/responses/ApiError'}
         '422': {$ref: '#/components/responses/ApiError'}
+  /v1/events/{id}/ticket-settings:
+    get:
+      operationId: getTicketSettings
+      parameters:
+      - &id001
+        name: id
+        in: path
+        required: true
+        description: Идентификатор мероприятия (events_db.events.id)
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Настройки продажи
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketSettings'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '404':
+          $ref: '#/components/responses/ApiError'
+    put:
+      operationId: updateTicketSettings
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketSettingsRequest'
+      responses:
+        '200':
+          description: Настройки сохранены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketSettings'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '403':
+          $ref: '#/components/responses/ApiError'
+        '404':
+          $ref: '#/components/responses/ApiError'
+        '409':
+          $ref: '#/components/responses/ApiError'
+        '422':
+          $ref: '#/components/responses/ApiError'
+  /v1/events/{id}/purchases:
+    post:
+      operationId: createPurchase
+      parameters:
+      - *id001
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: Уникальный ключ запроса, генерируется клиентом (UUID)
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseRequest'
+      responses:
+        '200':
+          description: Повтор запроса с тем же Idempotency-Key, покупка уже создана
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Purchase'
+        '201':
+          description: Билеты зарезервированы, платёж создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Purchase'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '404':
+          $ref: '#/components/responses/ApiError'
+        '409':
+          $ref: '#/components/responses/ApiError'
+        '422':
+          $ref: '#/components/responses/ApiError'
+        '502':
+          $ref: '#/components/responses/ApiError'
+  /v1/purchases/{id}:
+    get:
+      operationId: getPurchase
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Идентификатор покупки (reservations.id)
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Покупка
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Purchase'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '404':
+          $ref: '#/components/responses/ApiError'
+  /v1/me/tickets:
+    get:
+      operationId: listMyTickets
+      parameters:
+      - name: event_id
+        in: query
+        required: false
+        description: Только билеты на это мероприятие
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        in: query
+        required: false
+        description: Номер страницы, с 1
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: size
+        in: query
+        required: false
+        description: Размер страницы
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: Список билетов
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketPage'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '422':
+          $ref: '#/components/responses/ApiError'
+        '503':
+          $ref: '#/components/responses/ApiError'
+  /v1/tickets/{id}:
+    get:
+      operationId: getTicket
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Идентификатор билета
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Билет
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketDetail'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '404':
+          $ref: '#/components/responses/ApiError'
+        '422':
+          $ref: '#/components/responses/ApiError'
+        '503':
+          $ref: '#/components/responses/ApiError'
 components:
   securitySchemes:
     BearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
@@ -125,3 +305,211 @@ components:
                 properties:
                   field: {type: string}
                   message: {type: string}
+    Money:
+      type: object
+      description: Сумма в минимальных единицах валюты (копейках)
+      required:
+      - amount
+      - currency
+      properties:
+        amount:
+          type: integer
+          minimum: 0
+          format: int32
+          example: 50000
+        currency:
+          type: string
+          enum:
+          - RUB
+    Ticket:
+      type: object
+      description: Купленный билет
+      required:
+      - id
+      - event_id
+      - code
+      - price
+      - purchased_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        event_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          description: Код билета для QR, билет предъявляется на входе (#18116)
+        price:
+          $ref: '#/components/schemas/Money'
+        purchased_at:
+          type: string
+          format: date-time
+    TicketDetail:
+      allOf:
+      - $ref: '#/components/schemas/Ticket'
+      - type: object
+        required:
+        - event
+        properties:
+          event:
+            nullable: true
+            allOf:
+            - $ref: '#/components/schemas/TicketEvent'
+    TicketEvent:
+      type: object
+      required:
+      - id
+      - title
+      - date
+      - place_address
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        date:
+          type: string
+          format: date
+        place_address:
+          type: string
+    TicketPage:
+      type: object
+      required:
+      - items
+      - total
+      - page
+      - size
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ticket'
+        total:
+          type: integer
+        page:
+          type: integer
+        size:
+          type: integer
+    TicketSettingsRequest:
+      type: object
+      required:
+      - price
+      - quantity
+      - sales_open
+      properties:
+        price:
+          $ref: '#/components/schemas/Money'
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+          description: Сколько всего билетов продаётся
+        sales_open:
+          type: boolean
+          description: Открыта ли продажа
+    TicketSettings:
+      type: object
+      required:
+      - event_id
+      - price
+      - quantity
+      - available
+      - sales_open
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        price:
+          $ref: '#/components/schemas/Money'
+        quantity:
+          type: integer
+        available:
+          type: integer
+          description: Сколько билетов можно купить сейчас (status = available)
+        sales_open:
+          type: boolean
+    PurchaseRequest:
+      type: object
+      required:
+      - quantity
+      properties:
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 10
+          description: Сколько билетов купить
+    PurchaseStatus:
+      type: string
+      description: 'pending - билеты зарезервированы, ждём оплату или её подтверждение;
+
+        paid - оплачено, билеты выданы;
+
+        expired - время резерва вышло, билеты вернулись в продажу;
+
+        клиент показывает «Покупка отменена. Билет не создан.» (#18114);
+
+        failed - платёж отклонён или отменён, билеты вернулись в продажу;
+
+        клиент показывает «Оплата не прошла. Попробуйте ещё раз.» (#18114).
+
+        '
+      enum:
+      - pending
+      - paid
+      - expired
+      - failed
+    Purchase:
+      type: object
+      description: Покупка билетов (строка reservations)
+      required:
+      - id
+      - event_id
+      - status
+      - quantity
+      - total
+      - expires_at
+      - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        event_id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/PurchaseStatus'
+        quantity:
+          type: integer
+        total:
+          type: object
+          required:
+          - amount
+          - currency
+          properties:
+            amount:
+              type: integer
+              format: int64
+              minimum: 0
+            currency:
+              type: string
+              enum:
+              - RUB
+        confirmation_url:
+          type: string
+          format: uri
+          nullable: true
+          description: Страница оплаты провайдера, есть пока статус pending
+        expires_at:
+          type: string
+          format: date-time
+          description: Момент, начиная с которого новый capture запрещён
+        tickets:
+          type: array
+          description: Выданные билеты, есть при статусе paid
+          items:
+            $ref: '#/components/schemas/Ticket'
+        created_at:
+          type: string
+          format: date-time

@@ -64,7 +64,11 @@ export function EventCatalogPage() {
   const { resource, retry } = useResource(key, load);
   function go(next: Filters, targetPage = 1) { const p = eventSearch(next, targetPage); if (p.toString() === key) retry(); else setParams(p); }
   return <>
-    <section className="clubs-hero"><p className="clubs-kicker">ОТКРОЙ НОВОЕ</p><h1>Каталог мероприятий</h1><p>Найди события по интересам, времени и месту.</p></section>
+    <section className="clubs-hero event-catalog-hero">
+      <div><p className="clubs-kicker">ОТКРОЙ НОВОЕ</p><h1>Каталог мероприятий</h1>
+        <p>Найди события по интересам, времени и месту.</p></div>
+      <Link className="clubs-button" to="/events/new">Предложить мероприятие</Link>
+    </section>
     <FilterForm key={eventSearch(filters).toString()} filters={filters} apply={next => go(next)}/>
     {invalid ? <div className="clubs-state" role="alert"><h2>{invalid}</h2><button className="clubs-button" onClick={() => go(EMPTY_FILTERS)}>Сбросить фильтры</button></div> : <>
       {resource.status === 'loading' && <Loading text="Загружаем мероприятия…"/>}

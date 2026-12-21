@@ -1,0 +1,69 @@
+.event-catalog-hero, .ticket-order, .proposal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.event-catalog-hero > div { min-width: 0; flex: 1 1 420px; }
+.event-catalog-hero .clubs-button { gap: 9px; }
+.event-catalog-hero .clubs-button::before { content: ''; width: 14px; height: 14px; flex: none;
+  background: linear-gradient(white, white) center/2px 100% no-repeat, linear-gradient(white, white) center/100% 2px no-repeat; }
+.account-profile h1 { margin-top: 0; font-size: clamp(26px, 4vw, 36px); letter-spacing: -.025em; }
+.account-profile .account-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.account-tools a:first-child, .account-tools a:last-child:nth-child(even) { grid-column: 1 / -1; }
+.account-tools a { min-height: 48px; }
+.proposal-page > p { line-height: 1.5; }
+.proposal-fields, .proposal-access { min-width: 0; border: 0; padding: 0; margin: 0; }
+.proposal-fields { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+.proposal-fields label:not(.reg-option), .proposal-fields legend, .ticket-order label {
+  color: #242943; font-weight: 650; font-size: 14px;
+}
+.proposal-fields legend { margin-bottom: 10px; }
+.proposal-fields :is(input:not([type=radio],[type=checkbox]), textarea), .ticket-order select {
+  border-radius: 12px; border: 1px solid #bec5dd; background: white; color: #20243a; padding: 12px 14px;
+  font-size: 16px; font-weight: 400; min-height: 46px; min-width: 0; max-width: 100%;
+}
+.proposal-fields :is(input:not([type=radio],[type=checkbox]), textarea) { display: block; width: 100%; margin-top: 8px; }
+.proposal-fields textarea { line-height: 1.5; resize: vertical; }
+.proposal-row { align-items: start; gap: 14px; }
+.proposal-row > label { min-width: 0; flex: 2 1 260px; }
+.proposal-row > label:first-child { flex: 1 1 195px; }
+.proposal-error { display: block; margin-top: 6px; font-size: 13px; color: #a52c28; }
+.proposal-fields [aria-invalid=true]:is(input,textarea) { border-color: #b3261e; }
+.proposal-fields p, .proposal-card p:last-child { margin-bottom: 0; }
+.proposal-status { padding: 6px 12px; color: #3546a9; background: #e8ecff; border-radius: 20px; font-size: 14px; font-weight: 650; }
+.proposal-status.approved { background: #e3f5ef; color: #17685e; }
+.proposal-status.rejected { background: #fce6e3; color: #a52c28; }
+.ticket-panel { margin-bottom: 20px; border-color: #cdd3ef; }
+.ticket-panel .clubs-state { margin: 0; border: 0; padding: 12px; }
+.ticket-panel .clubs-state p { margin: 0; }
+.ticket-order { gap: 16px; }
+.ticket-caption, .ticket-total span { display: block; color: #515c78; font-size: 14px; margin-block: 4px; }
+.ticket-total strong { font-size: 21px; }
+.ticket-order select { min-width: 78px; margin-left: 10px; }
+.ticket-code { padding: 14px 18px; border-radius: 14px; color: #17685e; background: #e3f5ef; margin: 16px 0; }
+.ticket-code strong { display: block; font-size: 18px; letter-spacing: .04em; margin-top: 8px; overflow-wrap: anywhere; }
+.ticket-code summary, .sale-settings summary { cursor: pointer; font-weight: 650; min-height: 44px; padding-block: 12px; }
+.sale-settings { border-top: 1px solid #e0e3ef; padding-top: 8px; margin-top: 18px; color: #4757be; }
+.sale-settings form { margin-top: 12px; }
+.sale-checkbox { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+.sale-checkbox input { width: 20px; height: 20px; accent-color: #4757be; }
+@media (max-width: 740px) {
+  .ticket-order { display: grid; grid-template-columns: 1fr auto; }
+  .ticket-order label { display: grid; gap: 6px; }
+  .ticket-order select { margin: 0; }
+  .ticket-order .clubs-button { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .account-profile .account-tools { grid-template-columns: minmax(0, 1fr); }
+  .event-catalog-hero .clubs-button, .proposal-fields .reg-actions > *, .ticket-panel .reg-actions > *,
+  .ticket-result .reg-actions > *, .ticket-panel .reg-link, .proposal-row > label { width: 100%; }
+  .proposal-fields .reg-actions > *, .ticket-panel .reg-actions > *, .ticket-result .reg-actions > *,
+  .proposal-page .reg-list-top > * { flex: 1 1 100%; }
+  .ticket-panel .reg-link { min-height: 44px; padding-block: 12px; margin-top: 8px; }
+  .ticket-order { gap: 12px; }
+  .ticket-order > div, .ticket-order label { grid-column: 1 / -1; }
+  .ticket-order label, .ticket-order .ticket-total { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ticket-order .ticket-total { border-top: 1px solid #e0e3ef; padding-top: 14px; }
+}
