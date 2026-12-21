@@ -7,7 +7,7 @@ export type RegistrationPage = components['schemas']['RegistrationPage'];
 export type RegistrationRequest = components['schemas']['RegistrationRequest'];
 
 // Один менеджер сессии с Identity и Moderation: общий single-flight refresh.
-export const ticketingApi = createClient<paths>({ baseUrl: apiBaseUrl, fetch: (input, init) => session.authenticatedFetch(input, init) });
+export const ticketingApi = createClient<paths>({ baseUrl: apiBaseUrl, fetch: request => session.authenticatedFetch(request) });
 export async function listRegistrations(page: number, size: number, signal?: AbortSignal): Promise<RegistrationPage> {
   const {data, error, response} = await ticketingApi.GET('/v1/me/registrations', {params: {query: {page, size}}, signal, cache: 'no-store'});
   if (!response.ok || !data) throw apiError(response.status, error, LIST_ERROR);

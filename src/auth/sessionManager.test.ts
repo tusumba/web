@@ -72,6 +72,7 @@ describe('SessionManager / requirement #18999', () => {
     const result = await session.authenticatedFetch('https://api.test/private');
     expect(result.status).toBe(401);
     expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(session.hasSession()).toBe(false);
   });
 
   it('очищает локальные токены при неуспешном refresh', async () => {
@@ -129,5 +130,46 @@ describe('SessionManager / logout during refresh', () => {
     await loggingOut;
     expect(sent).toEqual(['r2']);
     expect(session.hasSession()).toBe(false);
+  });
+});
+
+describe('Переход между аккаунтами', () => {
+  it('не повторяет старую заявку с токеном нового пользователя', async () => {
+    let finish!: (response: Response) => void;
+    const fetcher = vi.fn(() => new Promise<Response>(resolve => { finish = resolve; }));
+    const session = new SessionManager({ baseUrl: 'https://api.test', storage: fakeStorage(), fetcher });
+    session.acceptTokens(pair('old', 'old-refresh'));
+    const request = session.authenticatedFetch('https://api.test/v1/friend-requests', { method: 'POST' });
+    session.clear();
+    session.acceptTokens(pair('new', 'new-refresh'));
+    finish(json({ error: { code: 'token_expired' } }, 401));
+    expect((await request).status).toBe(401);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(session.getRefreshToken()).toBe('new-refresh');
+  });
+
+  it.each(['invalid_token', 'token_expired'])('завершает сессию при 401 %s после ротации', async code => {
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce(json({ error: { code: 'token_expired' } }, 401))
+      .mockResolvedValueOnce(json(pair('new', 'new-refresh')))
+      .mockResolvedValueOnce(json({ error: { code } }, 401));
+    const session = new SessionManager({ baseUrl: 'https://api.test', storage: fakeStorage(), fetcher });
+    session.acceptTokens(pair('old', 'refresh'));
+    expect((await session.authenticatedFetch('https://api.test/v1/me/friends')).status).toBe(401);
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    expect(session.hasSession()).toBe(false);
+  });
+
+  it('игнорирует завершение старого refresh после нового входа', async () => {
+    let finish!: (response: Response) => void;
+    const fetcher = vi.fn(() => new Promise<Response>(resolve => { finish = resolve; }));
+    const session = new SessionManager({ baseUrl: 'https://api.test', storage: fakeStorage(), fetcher });
+    session.acceptTokens(pair('old', 'r1'));
+    const refreshing = session.refresh();
+    session.clear();
+    session.acceptTokens(pair('second', 'r2'));
+    finish(json(pair('stale', 'stale-refresh')));
+    await expect(refreshing).rejects.toThrow();
+    expect(session.getRefreshToken()).toBe('r2');
   });
 });

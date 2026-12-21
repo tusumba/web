@@ -1,0 +1,42 @@
+.friends-page { max-width: 780px; margin-inline: auto; overflow-wrap: anywhere; }
+.friends-page h1 { margin-bottom: 20px; font-size: clamp(30px, 4vw, 42px); letter-spacing: -.025em; }
+.friends-search { background: #e8ecff; border: 0; }
+.friends-search input { font-size: 16px; }
+.friends-search .clubs-search-row { gap: 8px; }
+.friends-search .clubs-outline { border-color: #b7c0eb; }
+.friends-tabs { display: flex; gap: 8px; margin-block: 18px; }
+.friends-tabs a {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 650; color: #4757be;
+  padding: 8px 16px; min-height: 44px; border-radius: 12px;
+}
+.friends-tabs a:hover { background: #f0f2ff; }
+.friends-tabs [aria-current] { background: #e1e6ff; color: #3445ad; }
+.friends-page h2 { display: flex; align-items: center; gap: 10px; }
+.friends-count { padding: 4px 10px; font-size: 14px; border-radius: 12px; background: #e3f5ef; color: #17685e; }
+.friends-page .club-panel > p { margin-bottom: 0; }
+.account-friends { list-style: none; padding: 0; margin: 0; }
+.account-friends li {
+  display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
+  padding: 16px 0; border-top: 1px solid #e0e3ef;
+}
+.account-friends li:last-child { padding-bottom: 0; }
+.friend-who { display: flex; gap: 12px; flex: 1 1 236px; align-items: center; min-width: 0; }
+.friend-avatar {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px;
+  color: #3546a9; background: #e8ecff; font-weight: 700; border-radius: 50%;
+}
+.account-friends li:nth-child(even) .friend-avatar { background: #e3f5ef; color: #17685e; }
+.friend-caption { display: block; margin-top: 5px; font-size: 14px; color: #59617b; }
+.friend-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.friends-ok, .friends-error { padding: 14px 16px; border-radius: 12px; }
+.friends-ok { color: #17685e; background: #e3f5ef; }
+.friends-error { color: #912b29; background: #ffedec; }
+.friends-search .friends-error { margin: 12px 0 0; }
+@media (max-width: 560px) {
+  .friends-tabs { gap: 2px; margin-block: 12px; }
+  .friends-tabs a { flex: 1 1 auto; font-size: 13px; padding-inline: 3px; text-align: center; }
+  .friend-actions { width: 100%; }
+  .friend-actions button, .friends-search .clubs-outline { flex: 1 1 auto; padding-inline: 12px; }
+  .friends-page .club-panel h2 { font-size: 19px; }
+}

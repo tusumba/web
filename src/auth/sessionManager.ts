@@ -39,6 +39,7 @@ export class SessionManager {
   private accessToken: string | null = null;
   private expiresAt = 0;
   private refreshInFlight: Promise<string> | null = null;
+  // Смена пользователя прерывает повторы запросов. Ротация сохраняет сессию.
   private generation = 0;
   private loggingOut = false;
   private readonly listeners = new Set<() => void>();
@@ -73,18 +74,26 @@ export class SessionManager {
   }
 
   acceptTokens(pair: TokenPair): void {
-    if (!pair.access_token || !pair.refresh_token || !Number.isFinite(pair.expires_in)) {
+    this.storeTokens(pair, true);
+  }
+
+  private storeTokens(pair: TokenPair, newSession: boolean): void {
+    if (!pair.access_token || !pair.refresh_token || !Number.isFinite(pair.expires_in) || pair.expires_in <= 0) {
       throw new Error('Сервер вернул некорректную пару токенов.');
     }
-    this.generation++;
-    this.accessToken = pair.access_token;
-    this.expiresAt = this.now() + Math.max(0, pair.expires_in) * 1000;
     this.options.storage.setItem(REFRESH_STORAGE_KEY, pair.refresh_token);
+    if (newSession) {
+      this.generation++;
+      this.refreshInFlight = null;
+    }
+    this.accessToken = pair.access_token;
+    this.expiresAt = this.now() + pair.expires_in * 1000;
     this.notify();
   }
 
   clear(): void {
     this.generation++;
+    this.refreshInFlight = null;
     this.accessToken = null;
     this.expiresAt = 0;
     this.options.storage.removeItem(REFRESH_STORAGE_KEY);
@@ -112,7 +121,7 @@ export class SessionManager {
         if (!response.ok) throw new SessionExpiredError();
         const nextPair = (await response.json()) as TokenPair;
         if (this.generation !== version) throw new SessionExpiredError();
-        this.acceptTokens(nextPair);
+        this.storeTokens(nextPair, false);
         return nextPair.access_token;
       } catch (error) {
         if (this.generation === version) this.clear();
@@ -130,12 +139,15 @@ export class SessionManager {
   /** Выполняет запрос не больше двух раз; повтор — ТОЛЬКО после token_expired. */
   async authenticatedFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
     if (this.loggingOut) throw new SessionExpiredError();
+    const version = this.generation;
+    const isCurrent = () => this.generation === version && !this.loggingOut;
     const initialRequest = new Request(input, init);
     let token = this.accessToken;
     if (!this.hasActiveAccess()) token = await this.refresh();
     if (!token) throw new SessionExpiredError();
 
     const send = (bearer: string): Promise<Response> => {
+      if (!isCurrent()) throw new SessionExpiredError();
       const request = initialRequest.clone();
       const headers = new Headers(request.headers);
       headers.set('Authorization', 'Bearer ' + bearer);
@@ -145,18 +157,28 @@ export class SessionManager {
     const firstResponse = await send(token);
     if (firstResponse.status !== 401) return firstResponse;
     const payload: unknown = await firstResponse.clone().json().catch(() => null);
-    if (getErrorCode(payload) !== 'token_expired') return firstResponse;
+    if (!isCurrent()) return firstResponse;
+    const code = getErrorCode(payload);
+    if (code === 'invalid_token' && this.accessToken === token) this.clear();
+    if (code !== 'token_expired') return firstResponse;
 
+    let nextToken: string;
     try {
       // Если другой запрос уже обновил пару, повторного refresh быть не должно.
-      const nextToken = this.accessToken && this.accessToken !== token
+      nextToken = this.accessToken && this.accessToken !== token
         ? this.accessToken
         : await this.refresh();
-      return await send(nextToken);
     } catch {
-      // Состояние сессии уже сброшено внутри refresh() при неуспехе.
       return firstResponse;
     }
+    const retried = await send(nextToken);
+    if (retried.status === 401) {
+      const retryCode = getErrorCode(await retried.clone().json().catch(() => null));
+      if (isCurrent() && this.accessToken === nextToken && (retryCode === 'invalid_token' || retryCode === 'token_expired')) {
+        this.clear();
+      }
+    }
+    return retried;
   }
 
   /** POST /v1/auth/logout с АКТУАЛЬНЫМ refresh, даже если ротация только что завершилась. */
@@ -166,7 +188,10 @@ export class SessionManager {
     try {
       if (this.refreshInFlight) await this.refreshInFlight.catch(() => undefined);
       const token = this.getRefreshToken();
-      if (token) await this.post('/v1/auth/logout', { refresh_token: token });
+      if (token) {
+        const response = await this.post('/v1/auth/logout', { refresh_token: token });
+        if (!response.ok) throw new Error('Сервер не подтвердил выход.');
+      }
     } finally {
       this.clear();
       this.loggingOut = false;

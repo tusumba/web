@@ -1,6 +1,8 @@
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { useLayoutEffect } from 'react';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { FriendsPage } from './friends/FriendsPage';
 import { AccountPage } from './pages/AccountPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -25,8 +27,17 @@ import './events/events.css';
 import { MyRegistrationsPage } from './registrations/MyRegistrationsPage';
 import './registrations/registrations.css';
 
+function PageNavigation() {
+  const { pathname } = useLocation();
+  const navigation = useNavigationType();
+  useLayoutEffect(() => {
+    if (navigation !== 'POP') window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
 export function App() {
-  return <AuthProvider><BrowserRouter><Routes>
+  return <AuthProvider><BrowserRouter><PageNavigation /><Routes>
     <Route path="/login" element={<LoginPage />} />
     <Route path="/register" element={<RegisterPage />} />
     <Route path="/events" element={<ClubsLayout />}>
@@ -38,8 +49,11 @@ export function App() {
       <Route path=":id" element={<ClubDetailPage />} />
     </Route>
     <Route element={<ProtectedRoute />}>
-      <Route path="/account" element={<AccountPage />} />
-      <Route path="/account/registrations" element={<ClubsLayout />}><Route index element={<MyRegistrationsPage />} /></Route>
+      <Route path="/account" element={<ClubsLayout />}>
+        <Route index element={<AccountPage />} />
+        <Route path="friends" element={<FriendsPage />} />
+        <Route path="registrations" element={<MyRegistrationsPage />} />
+      </Route>
       <Route element={<ModeratorRoute />}>
         <Route path="/moderation" element={<ModerationLayout />}>
           <Route index element={<Navigate to="applications" replace />} />

@@ -1,22 +1,45 @@
 import { useCallback, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { getClub, listClubEvents } from './api';
-import { errorMessage, eventPrice, isClubId, isUnavailable, NOT_FOUND, pageCount } from './model';
-import { ClubCover, ErrorState, Loading, Pagination } from './components';
+import { getClub, listClubEvents, type EventCardPage } from './api';
+import { errorMessage, eventPrice, isClubId, isUnavailable, NOT_FOUND } from './model';
+import { formatDate } from '../events/model';
+import { ClubCover, ErrorState, Loading } from './components';
 import { useResource } from './useResource';
 
 function ClubEvents({ id }: { id: string }) {
   const [page, setPage] = useState(1);
+  const [previous, setPrevious] = useState<EventCardPage['items']>([]);
+  const [visible, setVisible] = useState(6);
   const load = useCallback((signal: AbortSignal) => listClubEvents(id, page, signal), [id, page]);
   const { resource, retry } = useResource(JSON.stringify([id, page]), load);
+  const batch = resource.status === 'ready' ? resource.data : null;
+  const items = [...new Map([...previous, ...(batch?.items ?? [])].map(item => [item.id, item])).values()];
+
+  function showMore() {
+    if (visible >= items.length && batch?.hasMore) {
+      setPrevious(items);
+      setPage(page + 1);
+    }
+    setVisible(Math.min(visible, items.length) + 6);
+  }
+
   return <section className="club-panel" aria-labelledby="club-events-title">
     <h2 id="club-events-title">Ближайшие мероприятия</h2>
+    {items.length > 0 && <ul className="club-events">
+      {items.slice(0, visible).map(event => <li key={event.id}>
+        <div>
+          <Link className="event-link" to={`/events/${encodeURIComponent(event.id)}`} state={{ clubId: id }}>{event.title}</Link>
+          <p>{formatDate(event.date)} · {event.place_address}</p>
+        </div>
+        <span className="club-chip">{eventPrice(event)}</span>
+      </li>)}
+    </ul>}
     {resource.status === 'loading' && <Loading text="Загружаем мероприятия…"/>}
     {resource.status === 'error' && <ErrorState text="Не удалось загрузить мероприятия. Попробуйте позже." retry={retry}/>}
-    {resource.status === 'ready' && <>
-      {resource.data.items.length ? <ul className="club-events">{resource.data.items.map(event => <li key={event.id}><div><Link className="event-link" to={`/events/${encodeURIComponent(event.id)}`} state={{clubId: id}}>{event.title}</Link><p>{event.date} · {event.place_address}</p></div><span className="club-chip">{eventPrice(event)}</span></li>)}</ul> : <p className="clubs-muted">Ближайших мероприятий пока нет.</p>}
-      <Pagination page={page} pages={pageCount(resource.data.total, resource.data.size)} onChange={setPage}/>
-    </>}
+    {batch && items.length === 0 && !batch.hasMore && <p className="clubs-muted">Ближайших мероприятий пока нет.</p>}
+    {batch && (visible < items.length || batch.hasMore) && <button className="clubs-outline" onClick={showMore}>
+      {items.length ? 'Показать ещё' : 'Проверить следующие мероприятия каталога'}
+    </button>}
   </section>;
 }
 

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
@@ -20,10 +20,11 @@ export function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const busy = useRef(false);
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
   const formRef = useRef<HTMLFormElement>(null);
 
-  if (status === 'authenticated') return <Navigate to={destination} replace />;
+  if (status === 'authenticated') return <Navigate to={destination} state={location.state?.previous} replace />;
   if (status === 'loading') return <main className="loading" role="status">Восстанавливаем сессию…</main>;
 
   function update(field: RegistrationField, value: string) {
@@ -44,7 +45,7 @@ export function RegisterPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy.current) return;
+    if (request.current) return;
     const next = validateRegistration(form);
     setErrors(next);
     setMessage('');
@@ -52,18 +53,17 @@ export function RegisterPage() {
       focusError(next);
       return;
     }
-    busy.current = true;
+    request.current = new AbortController();
     setSubmitting(true);
     try {
-      await register(toRegisterRequest(form));
-      // AuthProvider receives the new tokens. Its authenticated status redirects to /account.
+      await register(toRegisterRequest(form), request.current.signal);
     } catch (reason) {
       if (reason instanceof RegistrationError) {
         setErrors(reason.fields);
         setMessage(reason.message);
       } else setMessage(REGISTER_FALLBACK);
     } finally {
-      busy.current = false;
+      request.current = null;
       setSubmitting(false);
     }
   }
@@ -116,7 +116,7 @@ export function RegisterPage() {
             <div className="registration-field">
               <label htmlFor="register-confirm">Повтори пароль</label>
               <div className="password-field">
-                <input id="register-confirm" name="confirmPassword" type={showConfirm ? 'text' : 'password'} value={form.confirmPassword} onChange={event => update('confirmPassword', event.target.value)} placeholder="Введи пароль ещё раз" autoComplete="new-password" required disabled={submitting} aria-invalid={Boolean(errors.confirmPassword)} aria-describedby={description('confirmPassword')} />
+                <input id="register-confirm" name="confirmPassword" type={showConfirm ? 'text' : 'password'} value={form.confirmPassword} onChange={event => update('confirmPassword', event.target.value)} placeholder="Повтори пароль" autoComplete="new-password" required disabled={submitting} aria-invalid={Boolean(errors.confirmPassword)} aria-describedby={description('confirmPassword')} />
                 <button type="button" disabled={submitting} onClick={() => setShowConfirm(value => !value)} aria-label={showConfirm ? 'Скрыть повтор пароля' : 'Показать повтор пароля'}>{showConfirm ? 'Скрыть' : 'Показать'}</button>
               </div>
               {fieldError('confirmPassword')}
@@ -124,8 +124,8 @@ export function RegisterPage() {
             {message && <p role="alert" className="form-error">{message}</p>}
             <button type="submit" className="primary-button" disabled={submitting}>{submitting ? 'Создаём аккаунт…' : 'Зарегистрироваться'}</button>
           </form>
-          <p className="auth-switch"><Link to="/clubs">Посмотреть секции без входа</Link></p>
-          <p className="auth-switch">Уже есть аккаунт? <Link to="/login" state={{from: destination}}>Войти</Link></p>
+          <p className="auth-switch"><Link to="/events">Мероприятия</Link> · <Link to="/clubs">Секции</Link></p>
+          <p className="auth-switch">Уже есть аккаунт? <Link to="/login" state={{ from: destination, previous: location.state?.previous }}>Войти</Link></p>
         </div>
       </section>
     </main>

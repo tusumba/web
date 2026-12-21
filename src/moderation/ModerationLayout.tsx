@@ -1,15 +1,16 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 
 export function ModerationLayout() {
-  const { logout } = useAuth();
-  const navigate = useNavigate();
+  const { logout, loggingOut } = useAuth();
   return <div className="mod-shell">
     <header className="mod-header">
       <Link className="mod-brand" to="/account"><span className="mod-symbol" aria-hidden="true"/>tusumba<span className="mod-brand-tail">/ модерация</span></Link>
       <div className="mod-header-actions">
         <span className="mod-role-indicator">Роль: модератор</span>
-        <button className="mod-link-button" type="button" onClick={async()=>{try{await logout();}catch{/* локальная сессия очищена */}finally{navigate('/login',{replace:true});}}}>Выйти</button>
+        <button className="mod-link-button" type="button" disabled={loggingOut} onClick={() => void logout()}>
+          {loggingOut ? 'Выходим…' : 'Выйти'}
+        </button>
       </div>
     </header>
     <div className="mod-layout">

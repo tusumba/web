@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { moderationApi } from '../api/client';
 import type { Application } from './model';
@@ -14,6 +14,7 @@ export function ModerationDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const dialog = useRef<HTMLDialogElement>(null);
   const [choice, setChoice] = useState<Decision | null>(null);
   const [comment, setComment] = useState('');
   const [saving, setSaving] = useState(false);
@@ -43,6 +44,14 @@ export function ModerationDetailPage() {
     })();
     return () => controller.abort();
   }, [id, reloadKey]);
+
+  useEffect(() => {
+    const element = dialog.current;
+    if (!choice || !element) return;
+    element.showModal();
+    element.querySelector('textarea')?.focus();
+    return () => element.close();
+  }, [choice]);
 
   function openDecision(value: Decision) {
     setChoice(value);setComment('');setValidation(null);setActionError(null);setNotice(null);
@@ -110,20 +119,28 @@ export function ModerationDetailPage() {
             {item.result_object_id && <p className="mod-small-muted">ID созданного объекта: {item.result_object_id}</p>}</>}
         </aside></div>
       </> : <div className="mod-surface mod-state">Заявка недоступна</div>}
-    {choice && <div className="mod-modal-backdrop" role="presentation" onMouseDown={e => { if(e.target===e.currentTarget&&!saving)setChoice(null); }}>
-      <section className="mod-modal" role="dialog" aria-modal="true" aria-labelledby="mod-dialog-title">
+    {choice && <dialog ref={dialog} className="mod-modal" aria-labelledby="mod-dialog-title"
+      onCancel={event => {
+        event.preventDefault();
+        if (!saving) setChoice(null);
+      }}
+      onClick={event => {
+        if (saving || event.target !== event.currentTarget) return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) setChoice(null);
+      }}>
         <h2 id="mod-dialog-title">{choice === 'approve' ? 'Подтвердить одобрение?' : 'Отклонить заявку?'}</h2>
         <p className="mod-muted">{choice === 'approve' ? 'Модерация отправит событие для публикации мероприятия или секции.' : 'Укажите конкретную причину. Автор заявки увидит этот комментарий.'}</p>
         {choice === 'reject' && <label className="mod-comment-label">Комментарий к отказу <span aria-hidden="true">*</span>
-          <textarea autoFocus maxLength={1000} value={comment} onChange={e=>{setComment(e.target.value);setValidation(null);}} aria-invalid={!!validation} aria-describedby={validation?'mod-comment-error':undefined} rows={5} placeholder="Например: уточните адрес и время проведения"/>
+          <textarea maxLength={1000} value={comment} onChange={e=>{setComment(e.target.value);setValidation(null);}} aria-invalid={!!validation} aria-describedby={validation?'mod-comment-error':undefined} rows={5} placeholder="Например: уточните адрес и время проведения"/>
           <span className="mod-counter">{comment.length}/1000</span>
           {validation && <span className="mod-field-error" id="mod-comment-error">{validation}</span>}
         </label>}
         {actionError && <p className="mod-error" role="alert">{actionError}</p>}
         <div className="mod-modal-actions"><button className="mod-outline-button" type="button" disabled={saving} onClick={()=>setChoice(null)}>Отмена</button>
           <button className={choice === 'approve' ? 'mod-action' : 'mod-danger'} type="button" disabled={saving || (choice==='reject'&&!comment.trim())} onClick={()=>void submitDecision()}>
-            {saving ? 'Сохраняем…' : choice === 'approve' ? 'Да, одобрить' : 'Отклонить с комментарием'}</button></div>
-      </section></div>}
+            {saving ? 'Сохраняем…' : choice === 'approve' ? 'Да, одобрить' : 'Отклонить'}</button></div>
+    </dialog>}
   </div>;
 }
 

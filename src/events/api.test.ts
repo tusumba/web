@@ -5,7 +5,7 @@ const {get} = vi.hoisted(() => ({get: vi.fn()}));
 vi.mock('../clubs/api', () => ({eventsApi:{GET:get}}));
 const id='11111111-1111-4111-8111-111111111111';
 const page={items:[],total:0,page:1,size:12};
-beforeEach(() => get.mockReset());
+beforeEach(() => { get.mockReset(); });
 describe('public Events API', () => {
   it('passes search, filters, pagination and repeated status serialization in one request', async () => {
     get.mockResolvedValue({data:page,response:new Response(null,{status:200})});

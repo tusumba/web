@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { publicApi, session } from '../api/client';
-import { loginMessage } from '../api/client';
+import { publicApi, session, loginMessage } from '../api/client';
 import { registerAccount } from './registration';
 import type { RegisterRequest } from './registration';
 
@@ -10,8 +9,11 @@ type AuthStatus = 'loading' | 'authenticated' | 'anonymous';
 type AuthContextValue = {
   status: AuthStatus;
   roles: string[];
-  login: (login: string, password: string) => Promise<void>;
-  register: (body: RegisterRequest) => Promise<void>;
+  logoutFailed: boolean;
+  loggingOut: boolean;
+  signedOut: boolean;
+  login: (login: string, password: string, signal: AbortSignal) => Promise<void>;
+  register: (body: RegisterRequest, signal: AbortSignal) => Promise<void>;
   logout: () => Promise<void>;
 };
 
@@ -22,13 +24,21 @@ function statusFromSession(): AuthStatus {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<AuthStatus>(session.hasSession() ? 'loading' : 'anonymous');
+  const [status, setStatus] = useState<AuthStatus>(() =>
+    session.hasSession() && !session.hasActiveAccess() ? 'loading' : statusFromSession()
+  );
+  const [logoutState, setLogoutState] = useState<'idle' | 'pending' | 'failed' | 'done'>('idle');
   const [roles, setRoles] = useState<string[]>(session.getRoles());
 
   useEffect(() => {
-    const unsubscribe = session.subscribe(() => { setStatus(statusFromSession()); setRoles(session.getRoles()); });
+    const unsubscribe = session.subscribe(() => {
+      setStatus(statusFromSession());
+      setRoles(session.getRoles());
+      if (session.hasActiveAccess()) setLogoutState(current => current === 'pending' ? current : 'idle');
+    });
     if (session.hasSession() && !session.hasActiveAccess()) {
-      void session.refresh().then(() => setStatus('authenticated')).catch(() => setStatus('anonymous'));
+      // acceptTokens / clear уведомляют подписчиков, в том числе при ротации.
+      void session.refresh().catch(() => setStatus(statusFromSession()));
     }
     return unsubscribe;
   }, []);
@@ -36,27 +46,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const context = useMemo<AuthContextValue>(() => ({
     status,
     roles,
-    login: async (identity, password) => {
+    logoutFailed: logoutState === 'failed',
+    loggingOut: logoutState === 'pending',
+    signedOut: logoutState !== 'idle',
+    login: async (identity, password, signal) => {
       const { data, error } = await publicApi.POST('/v1/auth/login', {
-        body: { login: identity.trim(), password },
-      });
+        body: { login: identity.trim(), password }, signal,
+      }).catch(() => { throw new Error(loginMessage(null)); });
       if (!data) throw new Error(loginMessage(error));
-      session.acceptTokens(data);
-      setStatus('authenticated');
+      if (!signal.aborted) session.acceptTokens(data);
     },
-    register: async (body) => {
-      await registerAccount(body, (request) => publicApi.POST('/v1/auth/register', { body: request }),
-        (pair) => session.acceptTokens(pair));
-      setStatus('authenticated');
+    register: async (body, signal) => {
+      await registerAccount(body, (request) => publicApi.POST('/v1/auth/register', { body: request, signal }),
+        (pair) => { if (!signal.aborted) session.acceptTokens(pair); });
     },
     logout: async () => {
+      if (logoutState === 'pending') return;
+      setLogoutState('pending');
       try {
         await session.logout();
-      } finally {
-        setStatus('anonymous');
+        setLogoutState('done');
+      } catch {
+        // SessionManager уже удалил токены. Сохраняем предупреждение при смене страницы.
+        setLogoutState('failed');
       }
     },
-  }), [status, roles]);
+  }), [status, roles, logoutState]);
 
   return <AuthContext.Provider value={context}>{children}</AuthContext.Provider>;
 }

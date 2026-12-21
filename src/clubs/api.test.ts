@@ -10,7 +10,7 @@ const id = '11111111-1111-4111-8111-111111111111';
 const page = { items: [], total: 0, page: 1, size: 12 };
 const ok = (data: unknown) => ({ data, response: new Response(null, {status: 200}) });
 
-beforeEach(() => get.mockReset());
+beforeEach(() => { get.mockReset(); });
 describe('public Events API', () => {
   it('uses server-side query and pagination; empty results are normal', async () => {
     get.mockResolvedValue(ok(page)); const signal = new AbortController().signal;
@@ -33,7 +33,16 @@ describe('public Events API', () => {
     get.mockResolvedValue({response:new Response(null,{status:503})}); await expect(listClubs('',1)).rejects.toMatchObject({status:503});
   });
   it('queries events of only the selected club', async () => {
-    get.mockResolvedValue(ok(page)); await listClubEvents(id,2);
-    expect(get).toHaveBeenCalledWith('/v1/events',expect.objectContaining({params:{query:{club_id:id,page:2,size:6}}}));
+    get.mockResolvedValue(ok({...page, page:2, size:100})); await listClubEvents(id,2);
+    expect(get).toHaveBeenCalledWith('/v1/events',expect.objectContaining({params:{query:{club_id:id,page:2,size:100}}}));
+  });
+  it('исключает чужие мероприятия, если сервер проигнорировал club_id', async () => {
+    const own = { id: 'own', club_id: id };
+    get.mockResolvedValue(ok({ ...page, total: 3, items: [own, { club_id: null }, { club_id: 'other' }] }));
+    await expect(listClubEvents(id, 1)).resolves.toEqual({ items: [own], hasMore: false });
+  });
+  it('позволяет продолжить поиск, если на первой странице нет событий секции', async () => {
+    get.mockResolvedValue(ok({ ...page, size: 1, total: 2, items: [{ club_id: null }] }));
+    await expect(listClubEvents(id, 1)).resolves.toEqual({ items: [], hasMore: true });
   });
 });

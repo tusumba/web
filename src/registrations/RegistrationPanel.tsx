@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { authOrigin } from '../auth/returnPath';
 import { useAuth } from '../auth/AuthContext';
 import { useResource } from '../clubs/useResource';
 import type { EventDetail } from '../events/api';
@@ -66,9 +67,9 @@ function SignedInPanel({event}: {event: EventDetail}) {
 }
 export function RegistrationPanel({event}: {event: EventDetail}) {
   const {status} = useAuth();
+  const origin = authOrigin(useLocation());
   if (!event.is_free) return null;
-  const from = `/events/${event.id}`;
   return <section className="club-panel reg-panel" aria-labelledby="reg-title"><h2 id="reg-title">Участие в мероприятии</h2>
-    {status==='loading'?<p role="status" className="clubs-muted">Восстанавливаем сессию…</p>:status==='authenticated'?<SignedInPanel key={event.id} event={event}/>:registrationClosed(event)?<p className="clubs-muted">{CLOSED}</p>:<><p className="clubs-muted">{LOGIN_REQUIRED}</p><div className="reg-actions"><Link className="clubs-button" to="/login" state={{from}}>Войти</Link><Link className="clubs-outline" to="/register" state={{from}}>Создать аккаунт</Link></div><p className="reg-hint clubs-muted">После входа можно выбрать анонимное участие.</p></>}
+    {status==='loading'?<p role="status" className="clubs-muted">Восстанавливаем сессию…</p>:status==='authenticated'?<SignedInPanel key={event.id} event={event}/>:registrationClosed(event)?<p className="clubs-muted">{CLOSED}</p>:<><p className="clubs-muted">{LOGIN_REQUIRED}</p><div className="reg-actions"><Link className="clubs-button" to="/login" state={origin}>Войти</Link><Link className="clubs-outline" to="/register" state={origin}>Создать аккаунт</Link></div><p className="reg-hint clubs-muted">После входа можно выбрать анонимное участие.</p></>}
   </section>;
 }

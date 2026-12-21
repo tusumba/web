@@ -1,0 +1,168 @@
+/* Общее меню и формы */
+.clubs-nav a, .clubs-user a, .mod-link-button, .clubs-back, .mod-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.clubs-user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.clubs-user a:not(.clubs-button) { color: #4757be; }
+.clubs-user .active { background: #e8ecff; }
+.clubs-nav { gap: 4px; }
+.clubs-nav a, .clubs-nav a.active {
+  justify-content: center;
+  padding: 8px 14px;
+  border-radius: 12px;
+}
+.clubs-nav a:hover, .mod-nav-link:hover { background: #f0f2ff; }
+.clubs-back, .mod-back { margin-bottom: 12px; }
+.clubs-shell :is(.clubs-button, .clubs-outline), .mod-page a { text-align: center; }
+.mod-page .mod-list-item { text-align: left; }
+.clubs-content, .club-detail-hero > *, .auth-main, .form-wrap { min-width: 0; }
+.club-cover { min-width: 0; grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr); }
+.club-cover img { display: block; min-height: 0; }
+.event-options { margin-bottom: 20px; }
+.event-toggle { display: none; }
+.event-statuses { min-width: 0; margin-bottom: 12px; }
+.event-statuses label { min-height: 44px; }
+.event-filter-grid input, .event-filter-grid select { min-height: 48px; }
+.event-filters .event-actions { align-items: stretch; }
+.clubs-search input:not([type=checkbox]) { min-width: 0; }
+.clubs-state, .club-panel, .account-profile, .mod-shell, .mod-denied { overflow-wrap: anywhere; }
+.clubs-state, .club-panel, .mod-surface, .mod-modal { min-width: 0; }
+.account-profile { max-width: 780px; margin: 0 auto; }
+.account-profile .clubs-hero { margin-bottom: 18px; }
+.account-profile .club-panel { margin-bottom: 18px; }
+.account-tools { display: flex; flex-wrap: wrap; gap: 12px; }
+.account-tools > * { flex: 1 1 168px; gap: 10px; }
+.account-logout { color: #a52c28; }
+
+/* Подписи пользователей, UUID и длинные заголовки не должны расширять колонки. */
+.mod-page-top > div, .mod-filter-row label, .mod-row-content { min-width: 0; }
+.mod-page-top > button { flex-shrink: 0; }
+.mod-list-heading, .mod-pagination { flex-wrap: wrap; gap: 10px; }
+.mod-filter-row select { max-width: 100%; min-height: 44px; }
+.mod-badge { max-width: 100%; white-space: normal; text-align: center; }
+.mod-detail-grid .mod-badge { align-self: flex-start; }
+.complaint-stack, .log-detail-stack, .complaint-decision-form { grid-template-columns: minmax(0,1fr); }
+.mod-comment-label textarea { min-width: 0; max-width: 100%; }
+.mod-nav-link:focus-visible, .mod-header :focus-visible, .auth-switch a:focus-visible {
+  outline: 3px solid #18796f;
+  outline-offset: 1px;
+}
+.mod-page .mod-list-item:focus-visible { outline: 3px solid #4757be; outline-offset: -3px; }
+
+@media (max-width: 1024px) {
+  .mod-detail-grid { grid-template-columns: minmax(0,1fr); }
+  .mod-info-grid { gap: 16px; }
+  .mod-details, .mod-decision-panel { padding: 20px; }
+}
+@media (max-width: 960px) {
+  .clubs-header-inner { gap: 8px; padding-block: 12px; }
+  .clubs-nav { order: 1; flex-basis: 100%; }
+  .clubs-nav a { flex: 1 1 auto; }
+}
+@media (max-width: 850px) {
+  .mod-layout { grid-template-columns: minmax(0,1fr); }
+  .mod-sidebar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    overflow: visible;
+  }
+  .mod-sidebar .mod-nav-link {
+    display: grid;
+    place-items: center;
+    padding: 8px 4px;
+    min-height: 44px;
+    white-space: normal;
+    text-align: center;
+  }
+  .mod-filter-row label { flex: 1 1 180px; }
+  .mod-filter-row select { min-width: 0; width: 100%; }
+  .mod-filter-row select, .log-filter-grid :is(input, select), .reg-label select, .mod-comment-label textarea {
+    font-size: 16px;
+    font-weight: 400;
+  }
+}
+@media (max-width: 680px) {
+  .mod-sidebar { grid-template-columns: repeat(2, minmax(0,1fr)); padding: 8px 12px; }
+  .clubs-brand { font-size: 22px; gap: 7px; }
+  .clubs-user { gap: 12px; }
+  .clubs-user .clubs-button { padding-inline: 12px; }
+  .clubs-nav { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .clubs-nav > :nth-child(5):last-child { grid-column: 1 / -1; }
+  .clubs-nav a, .clubs-nav a.active { padding: 8px 3px; }
+  .clubs-hero { margin-bottom: 16px; }
+  .clubs-hero h1 { font-size: clamp(23px,6.6vw,30px); }
+  .clubs-kicker { margin-bottom: 10px; }
+  .event-toggle { display: flex; justify-content: space-between; width: 100%; margin-top: 12px; }
+  .event-options:not(.open) { display: none; }
+  .event-actions { margin-top: 12px; }
+  .event-actions button { padding-inline: 10px; }
+  .clubs-results { margin-top: 16px; }
+  .mod-list-item { display: grid; grid-template-columns: 38px minmax(0,1fr); align-items: start; gap: 10px 12px; padding: 16px; }
+  .mod-list-item .mod-avatar { width: 38px; height: 38px; }
+  .mod-list-item .mod-badge { grid-column: 2; margin-left: 0; max-width: 100%; }
+  .mod-row-arrow { display: none; }
+  .mod-row-caption { line-height: 1.55; }
+  .mod-page-top { gap: 10px; margin-bottom: 18px; }
+  .mod-muted { margin-bottom: 6px; }
+  .mod-pagination, .clubs-pagination {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 10px;
+  }
+  .mod-pagination span, .clubs-pagination span { grid-row: 1; grid-column: 1/-1; text-align: center; }
+  .mod-denied { padding: 16px; }
+  .mod-denied .mod-surface, .mod-state { padding: 24px 16px; }
+  .mod-denied h1 { font-size: 24px; }
+  .mod-filter-row, .mod-list-heading, .mod-details, .mod-decision-panel { padding: 16px; }
+  .mod-page-top .mod-badge { align-self: flex-start; }
+  .log-filter-actions button { flex: 1 1 150px; }
+  .auth-main { padding: 22px 18px 32px; }
+  .mobile-brand, .registration-layout .mobile-brand { margin: 0 auto 30px; max-width: 420px; }
+  .form-wrap h2 { font-size: clamp(26px,7vw,32px); }
+  .form-wrap .eyebrow { margin-bottom: 16px; }
+  .form-wrap .intro { margin-bottom: 26px; }
+  .form-wrap input { padding-inline: 12px; }
+  .password-field input { padding-right: 92px; }
+  .form-wrap .auth-switch { margin-top: 14px; }
+  .account-logout, .account-tools > * { width: 100%; }
+}
+@media (max-width: 480px) {
+  .mod-content { padding: 20px 14px; }
+  .mod-modal h2 { font-size: 22px; }
+  .mod-modal-actions { gap: 8px; margin-top: 16px; }
+  .reg-option { flex: 1 1 100%; }
+  .reg-actions { align-items: stretch; }
+  .mod-modal-actions button { flex: 1 1 auto; padding-inline: 8px; }
+  .reg-list-top > * { flex: 1 1 100%; }
+  .reg-label select { width: 100%; }
+  .event-actions button { flex: 1 1 100%; }
+  .club-panel h2 { font-size: 20px; }
+  .clubs-hero, .clubs-search, .club-panel, .club-detail-hero { padding: 16px; }
+}
+@media (max-width: 370px) {
+  .clubs-header-inner { padding-inline: 12px; }
+  .clubs-user, .clubs-user .clubs-button, .clubs-nav a, .mod-sidebar .mod-nav-link { font-size: 13px; }
+  .clubs-user { gap: 8px; }
+  .clubs-user .clubs-button { padding-inline: 8px; }
+  .clubs-brand { font-size: 19px; }
+  .clubs-brand .brand-icon { zoom: .84; }
+  .clubs-search-row button { padding-inline: 10px; }
+  .mod-list-item { grid-template-columns: minmax(0,1fr); }
+  .mod-list-item .mod-badge { grid-column: 1; }
+  .mod-list-item .mod-avatar { display: none; }
+}
+@media (max-height: 480px) {
+  .mod-modal { padding: 14px; }
+  .mod-modal h2 { font-size: 20px; margin-bottom: 8px; }
+  .mod-modal .mod-comment-label, .mod-modal-actions { margin-top: 10px; }
+  .mod-modal textarea { height: 74px; min-height: 74px; margin-top: 6px; padding: 10px; }
+  .mod-modal .mod-muted { line-height: 1.4; margin-bottom: 8px; }
+}
