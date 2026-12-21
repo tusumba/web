@@ -1,3 +1,4 @@
+import { CHECKOUT_KEY } from '../tickets/attempts';
 import { accessRoles } from './accessRoles';
 
 export type TokenPair = {
@@ -83,6 +84,7 @@ export class SessionManager {
     }
     this.options.storage.setItem(REFRESH_STORAGE_KEY, pair.refresh_token);
     if (newSession) {
+      this.options.storage.removeItem(CHECKOUT_KEY);
       this.generation++;
       this.refreshInFlight = null;
     }
@@ -97,6 +99,7 @@ export class SessionManager {
     this.accessToken = null;
     this.expiresAt = 0;
     this.options.storage.removeItem(REFRESH_STORAGE_KEY);
+    this.options.storage.removeItem(CHECKOUT_KEY);
     this.notify();
   }
 

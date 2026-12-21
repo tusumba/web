@@ -1,11 +1,15 @@
 import createClient from 'openapi-fetch';
 import type { paths, components } from '../api/generated/events';
-import { apiBaseUrl } from '../api/client';
+import { apiBaseUrl, session } from '../api/client';
 import { catalogParams, ClubsApiError } from './model';
 
 // Публичные операции: не отправляем access/refresh, даже если пользователь вошёл.
 // Для администрирования секции потребуется отдельный защищённый клиент.
 export const eventsApi = createClient<paths>({ baseUrl: apiBaseUrl });
+// Только карточка для авторизованного пользователя получает my_role для управления продажами.
+export const memberEventsApi = createClient<paths>({
+  baseUrl: apiBaseUrl, fetch: request => session.authenticatedFetch(request),
+});
 export type ClubCard = components['schemas']['ClubCard'];
 export type ClubDetail = components['schemas']['ClubDetail'];
 export type ClubCardPage = components['schemas']['ClubCardPage'];

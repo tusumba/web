@@ -24,6 +24,13 @@ import './clubs/clubs.css';
 import { EventCatalogPage } from './events/EventCatalogPage';
 import { EventDetailPage } from './events/EventDetailPage';
 import './events/events.css';
+import { MyTicketsPage } from './tickets/MyTicketsPage';
+import { attempts } from './tickets/attempts';
+import { isClubId as isUuid } from './clubs/model';
+import { PurchasePage } from './tickets/PurchasePage';
+import { NewEventPage } from './applications/NewEventPage';
+import { MyApplicationsPage } from './applications/MyApplicationsPage';
+import './styles/participation.css';
 import { MyRegistrationsPage } from './registrations/MyRegistrationsPage';
 import './registrations/registrations.css';
 
@@ -34,6 +41,14 @@ function PageNavigation() {
     if (navigation !== 'POP') window.scrollTo(0, 0);
   }, [pathname]);
   return null;
+}
+
+// Поддерживаем возврат с purchase_id в query и возврат в корень в той же вкладке.
+function Entry({ fallback }: { fallback: string }) {
+  const { search, pathname } = useLocation();
+  const id = new URLSearchParams(search).get('purchase_id') ??
+    (pathname === '/' ? attempts().find(item => item.purchaseId)?.purchaseId : undefined);
+  return <Navigate to={id && isUuid(id) ? '/purchases/' + id : fallback} replace/>;
 }
 
 export function App() {
@@ -49,8 +64,16 @@ export function App() {
       <Route path=":id" element={<ClubDetailPage />} />
     </Route>
     <Route element={<ProtectedRoute />}>
+      <Route element={<ClubsLayout />}>
+        <Route path="/events/new" element={<NewEventPage />} />
+        <Route path="/purchases/:id" element={<PurchasePage />} />
+        <Route path="/orders/:id" element={<PurchasePage />} />
+        <Route path="/payment/return" element={<PurchasePage />} />
+      </Route>
       <Route path="/account" element={<ClubsLayout />}>
         <Route index element={<AccountPage />} />
+        <Route path="tickets" element={<MyTicketsPage />} />
+        <Route path="applications" element={<MyApplicationsPage />} />
         <Route path="friends" element={<FriendsPage />} />
         <Route path="registrations" element={<MyRegistrationsPage />} />
       </Route>
@@ -69,7 +92,7 @@ export function App() {
         <Route index element={<Navigate to="/account" replace />} />
       </Route>
     </Route>
-    <Route path="/" element={<Navigate to="/events" replace />} />
-    <Route path="*" element={<Navigate to="/account" replace />} />
+    <Route path="/" element={<Entry fallback="/events" />} />
+    <Route path="*" element={<Entry fallback="/account" />} />
   </Routes></BrowserRouter></AuthProvider>;
 }

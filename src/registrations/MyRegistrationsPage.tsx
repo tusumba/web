@@ -30,7 +30,7 @@ export function MyRegistrationsPage() {
   return <>
     <Link className="clubs-back" to="/account">← К аккаунту</Link>
     <section className="clubs-hero"><p className="clubs-kicker">ЛИЧНЫЙ КАБИНЕТ</p><h1>Мои записи</h1><p>Мероприятия, на которые вы записались или отметили интерес.</p></section>
-    <div className="reg-list-top"><Link className="clubs-outline" to="/events">Каталог мероприятий</Link><button className="clubs-outline" type="button" onClick={retry}>Обновить</button></div>
+    <div className="reg-list-top"><Link className="clubs-button" to="/account/tickets">Мои билеты</Link><Link className="clubs-outline" to="/events">Каталог мероприятий</Link><button className="clubs-outline" type="button" onClick={retry}>Обновить</button></div>
     {resource.status==='loading'?<Loading text="Загружаем записи…"/>:resource.status==='error'?<ErrorState text={registrationError(resource.error, LIST_ERROR)} retry={retry}/>:<>
       <p className="clubs-results">Записей: {resource.data.total}</p>
       {resource.data.items.length?<div className="clubs-grid">{resource.data.items.map(item=><RegistrationCard key={item.id} item={item}/>)}</div>:<div className="clubs-state"><h2>{resource.data.total?'На этой странице нет записей':'У вас пока нет записей'}</h2><p>{resource.data.total?'Вернитесь к предыдущим страницам.':'Выберите бесплатное мероприятие в каталоге и запишитесь.'}</p><Link className="clubs-button" to="/events">Найти мероприятие</Link></div>}
