@@ -1,3 +1,4 @@
+import { Glyph } from '../components/Glyph';
 import { useCallback, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
@@ -27,17 +28,22 @@ function FilterForm({ filters, apply }: {filters: Filters; apply: (filters: Filt
     update('statuses', checked ? [...draft.statuses, status] : draft.statuses.filter(s => s !== status));
   }
   return <form className="clubs-search event-filters" onSubmit={submit} role="search" noValidate>
-    <label htmlFor="event-query">Поиск по названию</label>
-    <div className="clubs-search-row"><input id="event-query" type="search" placeholder="Например, концерт" maxLength={100} value={draft.query} onChange={e => update('query', e.target.value)}/>
-      {(draft.query || filters.query) && <button className="clubs-outline" type="button" onClick={() => {
-        setDraft({...filters, query: ''}); setError(''); apply({...filters, query: ''});
-      }}>Очистить поиск</button>}
+    <div className="search-bar">
+      <div className="query-box">
+        <label className="visually-hidden" htmlFor="event-query">Поиск по названию</label>
+        <Glyph name="search" />
+        <input id="event-query" type="search" placeholder="Поиск по названию" maxLength={100}
+          value={draft.query} onChange={e => update('query', e.target.value)}/>
+        {(draft.query || filters.query) && <button className="clear-query" type="button" onClick={() => {
+          setDraft({...filters, query: ''}); setError(''); apply({...filters, query: ''});
+        }}><Glyph name="close"/><span className="visually-hidden">Очистить поиск</span></button>}
+      </div>
+      <button className="clubs-outline event-toggle" type="button" aria-expanded={expanded} aria-controls="event-options"
+        onClick={() => setExpanded(!expanded)}>
+        <Glyph name="sliders" />Фильтры{count > 0 && <span>{count}</span>}
+      </button>
+      <button className="clubs-button search-go" type="submit">Найти мероприятия</button>
     </div>
-    <button className="clubs-outline event-toggle" type="button" aria-expanded={expanded} aria-controls="event-options"
-      onClick={() => setExpanded(!expanded)}>
-      {expanded ? 'Скрыть фильтры' : 'Фильтры'}{count > 0 && ' (' + count + ')'}
-      <span aria-hidden="true">{expanded ? '−' : '+'}</span>
-    </button>
     <div id="event-options" className={expanded ? 'event-options open' : 'event-options'}>
       <div className="event-filter-grid">
         <div><label htmlFor="event-price">Стоимость</label><select id="event-price" value={draft.price} onChange={e => update('price', e.target.value as Filters['price'])}><option value="">Любая</option><option value="free">Бесплатные</option><option value="paid">Платные</option></select></div>
@@ -49,7 +55,12 @@ function FilterForm({ filters, apply }: {filters: Filters; apply: (filters: Filt
       <p className="event-hint">Без начальной даты сервер показывает мероприятия с сегодняшнего дня.</p>
     </div>
     {error && <p className="form-error" role="alert">{error}</p>}
-    <div className="event-actions"><button className="clubs-button" type="submit">Найти мероприятия</button><button className="clubs-outline" type="button" onClick={() => {setDraft(EMPTY_FILTERS); setExpanded(false); setError(''); apply(EMPTY_FILTERS);}}>Сбросить всё</button></div>
+    {(expanded || hasFilters(filters) || count > 0) && <div className="event-actions">
+      {expanded && <button className="clubs-button" type="submit">Применить фильтры</button>}
+      <button className="clubs-outline" type="button" onClick={() => {
+        setDraft(EMPTY_FILTERS); setExpanded(false); setError(''); apply(EMPTY_FILTERS);
+      }}>Сбросить всё</button>
+    </div>}
   </form>;
 }
 export function EventCatalogPage() {
@@ -64,9 +75,8 @@ export function EventCatalogPage() {
   const { resource, retry } = useResource(key, load);
   function go(next: Filters, targetPage = 1) { const p = eventSearch(next, targetPage); if (p.toString() === key) retry(); else setParams(p); }
   return <>
-    <section className="clubs-hero event-catalog-hero">
-      <div><p className="clubs-kicker">ОТКРОЙ НОВОЕ</p><h1>Каталог мероприятий</h1>
-        <p>Найди события по интересам, времени и месту.</p></div>
+    <section className="clubs-hero city-hero event-catalog-hero">
+      <h1>Каталог мероприятий</h1>
       <Link className="clubs-button" to="/events/new">Предложить мероприятие</Link>
     </section>
     <FilterForm key={eventSearch(filters).toString()} filters={filters} apply={next => go(next)}/>
@@ -77,9 +87,33 @@ export function EventCatalogPage() {
         const data = resource.data; const pages = pageCount(data.total, data.size);
         if (page > pages) return <div className="clubs-state"><h2>Эта страница недоступна</h2><button className="clubs-button" onClick={() => go(filters)}>К началу результатов</button></div>;
         if (!data.items.length) return <div className="clubs-state"><h2>{hasFilters(filters) ? 'Мероприятия не найдены' : 'Пока нет мероприятий'}</h2><p>{hasFilters(filters) ? 'Измени условия поиска или сбрось фильтры.' : 'Опубликованные мероприятия появятся здесь.'}</p>{hasFilters(filters) && <button className="clubs-button" onClick={() => go(EMPTY_FILTERS)}>Показать все мероприятия</button>}</div>;
-        return <><div className="clubs-results" role="status">Найдено: {data.total}</div><div className="clubs-grid">{data.items.map(event => <article className="club-card" key={event.id}>
-          <ClubCover name={event.title} photo={event.photo_url}/><div className="club-card-body event-card-body"><div className="event-chips"><span className="club-chip">{eventPrice(event)}</span><span className="event-status">{STATUS_LABELS[event.status]}</span></div><h2>{event.title}</h2><p>{formatDate(event.date)}</p><p>{event.place_address}</p><Link className="clubs-outline club-open" to={`/events/${encodeURIComponent(event.id)}`} state={{eventCatalog: location.search}}>Подробнее <span aria-hidden="true">→</span></Link></div>
-        </article>)}</div><Pagination page={page} pages={pages} onChange={p => go(filters,p)}/></>;
+        return <>
+          <div className="clubs-results" role="status">
+            <h2>{hasFilters(filters) ? 'Результаты поиска' : 'Ближайшие события'}</h2>
+            <span>{data.total}</span>
+          </div>
+          <div className="clubs-grid">
+            {data.items.map(event => <article className="club-card" key={event.id}>
+              <div className="event-poster">
+                <ClubCover name={event.title} photo={event.photo_url}/>
+                <span className="club-chip">{eventPrice(event)}</span>
+              </div>
+              <div className="club-card-body event-card-body">
+                <h2>{event.title}</h2>
+                <p><Glyph name="calendar"/><time dateTime={event.date}>{formatDate(event.date)}</time></p>
+                <p><Glyph name="pin"/><span>{event.place_address}</span></p>
+                <div className="card-bottom">
+                  <span className={'event-status ' + event.status}>
+                    {event.status === 'confirmed' && <Glyph name="check"/>}{STATUS_LABELS[event.status]}
+                  </span>
+                  <Link className="clubs-outline club-open" to={`/events/${encodeURIComponent(event.id)}`}
+                    state={{eventCatalog: location.search}}>Подробнее <Glyph name="forward"/></Link>
+                </div>
+              </div>
+            </article>)}
+          </div>
+          <Pagination page={page} pages={pages} onChange={p => go(filters,p)}/>
+        </>;
       })()}
     </>}
   </>;

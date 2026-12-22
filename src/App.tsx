@@ -1,3 +1,7 @@
+import { Notifications, Invitations } from './account/Social';
+import { Complaints } from './account/Complaints';
+import { NewClub } from './account/Club';
+import './account/workspace.css';
 import { useLayoutEffect } from 'react';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
@@ -72,6 +76,10 @@ export function App() {
       </Route>
       <Route path="/account" element={<ClubsLayout />}>
         <Route index element={<AccountPage />} />
+        <Route path="notifications" element={<Notifications />} />
+        <Route path="invitations" element={<Invitations />} />
+        <Route path="complaints/:id?" element={<Complaints />} />
+        <Route path="clubs/new" element={<NewClub />} />
         <Route path="tickets" element={<MyTicketsPage />} />
         <Route path="applications" element={<MyApplicationsPage />} />
         <Route path="friends" element={<FriendsPage />} />

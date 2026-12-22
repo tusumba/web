@@ -9,22 +9,27 @@ import { applicationTitle, formatDateTime, formatMoney, statusLabel } from '../m
 
 export function MyApplicationsPage() {
   const [params, setParams] = useSearchParams();
+  const club = params.get('type') === 'club_page';
   const page = parsePage(params.get('page'));
   const { state } = useLocation();
   const load = useCallback(async (signal: AbortSignal) => {
     const { data } = await moderationApi.GET('/v1/me/applications', {
-      params: { query: { type: 'event', page, size: PAGE_SIZE } }, signal, cache: 'no-store',
+      params: { query: { type: club ? 'club_page' : 'event', page, size: PAGE_SIZE } }, signal, cache: 'no-store',
     });
     if (!data) throw new Error();
     return data;
-  }, [page]);
-  const { resource, retry } = useResource(String(page), load);
+  }, [page,club]);
+  const { resource, retry } = useResource(String(page)+String(club), load);
   return <div className="account-profile proposal-page">
     <Link className="clubs-back" to="/account">← К аккаунту</Link>
     <h1>Мои заявки</h1>
     {state?.created && <p role="status" className="reg-notice">Заявка отправлена на модерацию.</p>}
     <div className="reg-list-top">
-      <Link to="/events/new" className="clubs-button">Предложить мероприятие</Link>
+      <div className="reg-actions">
+        <Link className={club?'clubs-outline':'clubs-button'} to="/account/applications">Мероприятия</Link>
+        <Link className={club?'clubs-button':'clubs-outline'} to="?type=club_page">Секции</Link>
+        {club?<Link className="clubs-button" to="/account/clubs/new">Создать секцию</Link>:<Link to="/events/new" className="clubs-button">Предложить мероприятие</Link>}
+      </div>
       <button className="clubs-outline" onClick={retry}>Обновить</button>
     </div>
     {resource.status === 'loading' && <Loading text="Загружаем заявки…"/>}
@@ -37,6 +42,7 @@ export function MyApplicationsPage() {
           <span className="reg-hint">Подана {formatDateTime(item.created_at)}</span>
         </div>
         <h2>{applicationTitle(item)}</h2>
+        {item.club_page && <p className="club-preserve">{item.club_page.description}</p>}
         {item.event && <>
           <p>{formatDate(item.event.date)} · {item.event.place_address}</p>
           <p className="club-preserve">{item.event.description}</p>
@@ -44,10 +50,10 @@ export function MyApplicationsPage() {
         </>}
         {item.moderator_comment && <p className="club-preserve"><strong>Комментарий модератора</strong><br/>{item.moderator_comment}</p>}
         {item.status === 'approved' && item.result_object_id &&
-          <Link className="clubs-outline" to={'/events/' + encodeURIComponent(item.result_object_id)}>Открыть мероприятие</Link>}
+          <Link className="clubs-outline" to={(club?'/clubs/':'/events/') + encodeURIComponent(item.result_object_id)}>{club?'Открыть секцию':'Открыть мероприятие'}</Link>}
       </article>)}
       <Pagination page={page} pages={pageCount(resource.data.total, resource.data.size)}
-        onChange={next => setParams(next > 1 ? { page: String(next) } : {})}/>
+        onChange={next => setParams({...(club?{type:'club_page'}:{}),page:String(next)})}/>
     </>}
   </div>;
 }

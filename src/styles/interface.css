@@ -1,0 +1,78 @@
+:root {
+  --ink:#1c2038;
+  --page:#f7f8fc;
+  --edge:#e5e7f2;
+  --muted:#58617d;
+  --accent:#5044c5;
+  --strong:#3c319f;
+  --lilac:#efedff;
+  --elevation:0 3px 12px #24295206;
+  --mod-primary:var(--accent);
+  --mod-muted:var(--muted);
+  --mod-bg:var(--page);
+  --mod-border:var(--edge);
+  --mod-soft:var(--lilac);
+  --mod-text:var(--ink);
+  color:var(--ink);
+  background:var(--page);
+  accent-color:var(--accent);
+}
+.glyph { display:block; flex:none; width:20px; height:20px }
+.visually-hidden {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+.brand:not(.brand-inverse) { color:var(--accent) }
+.brand:not(.brand-inverse) .brand-icon { background:var(--accent) }
+.brand-icon,.mod-symbol { transform:rotate(-7deg); border-radius:12px }
+.brand { letter-spacing:-.045em }
+.friends-page { max-width:824px }
+.pf-new { background:var(--accent) }
+.pf-new:hover { background:var(--strong) }
+.pf-id,.pf-list { box-shadow:var(--elevation),0 0 0 1px var(--edge) }
+.account-profile:not(.pf-page) h1,.pf-page .pf-title,.friends-page h1,.records-title {
+  color:var(--ink);
+  font-size:clamp(25px,3vw,34px);
+  letter-spacing:-.036em;
+  line-height:1.16;
+}
+.friends-search { border:1px solid var(--edge); background:white }
+.friends-tabs { padding:4px; background:#eceef7; border-radius:16px }
+.friends-tabs a { text-align:center; color:var(--muted); flex:1; padding-inline:6px }
+.friends-tabs a[aria-current] { color:var(--accent); background:white; box-shadow:0 2px 8px #2223550e }
+.friend-avatar { background:#ebe5ff; color:#5737b8 }
+.account-friends li:nth-child(3n) .friend-avatar { background:#ffe5ca; color:#904a16 }
+.friends-count { color:#10735d; background:#dcf7ee }
+.ticket-panel h2 { display:flex; gap:10px; align-items:center }
+.ticket-panel h2 .glyph { width:25px; height:25px; color:var(--accent) }
+.ticket-panel,.reg-panel { border-color:#d6d4fd }
+.ticket-panel .reg-link,.reg-link { color:var(--accent) }
+.ticket-total strong { color:var(--ink); font-size:23px; letter-spacing:-.03em }
+.ticket-card,.proposal-card { margin-bottom:16px }
+.ticket-card { border-top:5px solid var(--accent) }
+.ticket-card .ticket-code { border:1px dashed #7ecac1; background:#ecfbf7 }
+.proposal-card .reg-hint { margin:0 }
+.proposal-card .reg-tags { gap:12px }
+.proposal-page > p,.proposal-card > p,.ticket-card p { color:var(--muted); line-height:1.55 }
+.proposal-fields label input,.proposal-fields textarea { border-color:#cdd3e4 }
+.proposal-fields [aria-invalid=true]:is(input,textarea) { border-color:#b3261e }
+.reg-list-top { margin-bottom:20px }
+.reg-list-top h1 { margin-bottom:0 }
+.reg-option.selected { background:var(--lilac); color:var(--strong); border-color:var(--accent) }
+.reg-option input { accent-color:var(--accent) }
+.reg-list-top + .clubs-results:is(p) { font-size:15px; margin-bottom:14px; color:var(--muted) }
+.mod-nav-link.active { color:var(--strong); background:var(--lilac) }
+.mod-surface { border-radius:20px; box-shadow:var(--elevation) }
+.mod-page h1 { letter-spacing:-.035em }
+@media (max-width:480px) {
+  .friends-tabs { gap:2px }
+  .friends-tabs a { font-size:12px; padding-inline:1px }
+  .friends-search .clubs-search-row button { flex:1 }
+  .friends-search .clubs-search-row .query-box { flex:1 1 152px }
+  .friends-search .clubs-search-row:has(a) .query-box { flex-basis:100% }
+  .friends-search .clubs-search-row a { flex:1 }
+}

@@ -1,0 +1,77 @@
+.workspace {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.club-panel.workspace,
+.report-link,
+a.work-row {
+  margin-top: 20px;
+}
+.workspace :is(h2, p),
+.work-row p {
+  margin: 0;
+}
+.workspace select {
+  font: inherit;
+  padding: 12px 14px;
+  border: 1px solid #bec5dd;
+  border-radius: 12px;
+  color: var(--ink);
+  background: white;
+  max-width: 100%;
+  min-width: 0;
+}
+.workspace label select {
+  display: block;
+  margin-top: 8px;
+  width: 100%;
+}
+.workspace input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+}
+.work-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  text-decoration: none;
+}
+.work-row > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.work-row + .work-row {
+  padding-top: 16px;
+  border-top: 1px solid var(--edge);
+}
+.work-row p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+a.work-row:hover {
+  border-color: var(--accent);
+}
+.workspace .reg-actions {
+  flex-wrap: wrap;
+}
+.workspace button {
+  max-width: 100%;
+  white-space: normal;
+}
+@media (max-width: 560px) {
+  .workspace .reg-actions > * {
+    width: 100%;
+    justify-content: center;
+  }
+  .workspace .reg-actions {
+    width: 100%;
+  }
+}

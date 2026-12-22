@@ -1,3 +1,4 @@
+import { posterFor } from './posters';
 import { useState } from 'react';
 import { safePhotoUrl } from './model';
 
@@ -5,7 +6,7 @@ export function ClubCover({ name, photo }: { name: string; photo?: string | null
   const url = safePhotoUrl(photo, window.location.href);
   const [failedUrl, setFailedUrl] = useState<string>();
   return <div className="club-cover" aria-hidden="true">
-    {url && failedUrl !== url ? <img src={url} alt="" loading="lazy" onError={() => setFailedUrl(url)} /> : <span>{name.trim().slice(0, 1).toUpperCase() || 'С'}</span>}
+    {url && failedUrl !== url ? <img src={url} alt="" loading="lazy" onError={() => setFailedUrl(url)} /> : <img className="club-poster" src={posterFor(name)} loading="lazy" alt="" />}
   </div>;
 }
 

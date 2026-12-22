@@ -1,3 +1,4 @@
+import { AuthAside } from '../components/AuthAside';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
@@ -76,22 +77,13 @@ export function RegisterPage() {
 
   return (
     <main className="auth-layout registration-layout">
-      <section className="auth-aside" aria-label="О Tusumba">
-        <div className="brand brand-inverse"><span className="brand-icon" /> tusumba</div>
-        <div className="aside-text">
-          <p className="eyebrow">ЖИВИ ЯРЧЕ КАЖДЫЙ ДЕНЬ</p>
-          <h1>Здесь начинаются новые истории.</h1>
-          <p>Открой для себя мероприятия, секции и новые знакомства. Создай аккаунт и стань частью Tusumba.</p>
-          <div className="aside-card"><strong>Найди компанию по интересам</strong><span>Секции, встречи и новые знакомства</span></div>
-        </div>
-        <span className="aside-footer">TUSUMBA / СОБЫТИЯ И СЕКЦИИ</span>
-      </section>
+      <AuthAside />
       <section className="auth-main">
         <div className="mobile-brand brand"><span className="brand-icon" /> tusumba</div>
         <div className="form-wrap">
           <p className="eyebrow teal">ДАВАЙ ЗНАКОМИТЬСЯ</p>
           <h2>Создай аккаунт</h2>
-          <p className="muted intro">Сохраняй мероприятия и записывайся на любимые занятия.</p>
+          <p className="muted intro">Записывайся на мероприятия и приглашай друзей.</p>
           <form ref={formRef} onSubmit={event => void submit(event)} noValidate aria-busy={submitting}>
             <div className="registration-field">
               <label htmlFor="register-email">Электронная почта</label>

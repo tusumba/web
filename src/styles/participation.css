@@ -1,18 +1,10 @@
-.event-catalog-hero, .ticket-order, .proposal-row {
+.ticket-order, .proposal-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 20px;
 }
-.event-catalog-hero > div { min-width: 0; flex: 1 1 420px; }
-.event-catalog-hero .clubs-button { gap: 9px; }
-.event-catalog-hero .clubs-button::before { content: ''; width: 14px; height: 14px; flex: none;
-  background: linear-gradient(white, white) center/2px 100% no-repeat, linear-gradient(white, white) center/100% 2px no-repeat; }
-.account-profile h1 { margin-top: 0; font-size: clamp(26px, 4vw, 36px); letter-spacing: -.025em; }
-.account-profile .account-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.account-tools a:first-child, .account-tools a:last-child:nth-child(even) { grid-column: 1 / -1; }
-.account-tools a { min-height: 48px; }
 .proposal-page > p { line-height: 1.5; }
 .proposal-fields, .proposal-access { min-width: 0; border: 0; padding: 0; margin: 0; }
 .proposal-fields { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
@@ -56,8 +48,7 @@
   .ticket-order .clubs-button { grid-column: 1 / -1; }
 }
 @media (max-width: 560px) {
-  .account-profile .account-tools { grid-template-columns: minmax(0, 1fr); }
-  .event-catalog-hero .clubs-button, .proposal-fields .reg-actions > *, .ticket-panel .reg-actions > *,
+  .proposal-fields .reg-actions > *, .ticket-panel .reg-actions > *,
   .ticket-result .reg-actions > *, .ticket-panel .reg-link, .proposal-row > label { width: 100%; }
   .proposal-fields .reg-actions > *, .ticket-panel .reg-actions > *, .ticket-result .reg-actions > *,
   .proposal-page .reg-list-top > * { flex: 1 1 100%; }

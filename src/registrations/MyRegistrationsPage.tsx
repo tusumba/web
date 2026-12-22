@@ -9,7 +9,7 @@ import { listRegistrations } from './api';
 import type { Registration } from './api';
 import { LIST_ERROR, REGISTRATION_PAGE_SIZE, registrationError, SOURCE_LABELS, STATUS_LABELS, VISIBILITY_LABELS } from './model';
 
-function RegistrationCard({item}: {item: Registration}) {
+export function RegistrationCard({item}: {item: Registration}) {
   const load = useCallback((signal: AbortSignal)=>getEvent(item.event_id, signal), [item.event_id]);
   const {resource, retry} = useResource(item.event_id,load);
   return <article className="club-card reg-card">
@@ -29,7 +29,7 @@ export function MyRegistrationsPage() {
   function changePage(next: number) { setParams(next>1?{page:String(next)}:{}); }
   return <>
     <Link className="clubs-back" to="/account">← К аккаунту</Link>
-    <section className="clubs-hero"><p className="clubs-kicker">ЛИЧНЫЙ КАБИНЕТ</p><h1>Мои записи</h1><p>Мероприятия, на которые вы записались или отметили интерес.</p></section>
+    <h1 className="records-title">Мои записи</h1>
     <div className="reg-list-top"><Link className="clubs-button" to="/account/tickets">Мои билеты</Link><Link className="clubs-outline" to="/events">Каталог мероприятий</Link><button className="clubs-outline" type="button" onClick={retry}>Обновить</button></div>
     {resource.status==='loading'?<Loading text="Загружаем записи…"/>:resource.status==='error'?<ErrorState text={registrationError(resource.error, LIST_ERROR)} retry={retry}/>:<>
       <p className="clubs-results">Записей: {resource.data.total}</p>

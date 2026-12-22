@@ -1,0 +1,53 @@
+.auth-layout { min-height:100vh; display:grid; grid-template-columns:minmax(365px,46%) 1fr; background:white }
+.auth-aside {
+  display:flex; flex-direction:column; color:white; gap:clamp(52px,12vh,154px); padding:52px 10% max(330px,44vh);
+  background:linear-gradient(to bottom,#201e64,#3938a2 calc(100% - max(280px,41vh)),transparent calc(100% - max(130px,21vh))),
+    url(../pages/profile/profile_cover.svg) 62% bottom / auto max(315px,45vh) no-repeat, #3436a1;
+}
+.auth-aside h1 { font-size:clamp(40px,4.6vw,72px); letter-spacing:-.052em; margin-bottom:22px; line-height:1.07 }
+.aside-text p { font-size:18px; line-height:1.5; max-width:38ch; color:#eeedff; margin:0 }
+.auth-main { display:grid; place-items:center; padding:42px 32px }
+.mobile-brand { display:none }
+.form-wrap { width:min(418px,100%); margin:auto }
+.form-wrap h2 { font-size:clamp(29px,3.2vw,40px); line-height:1.15; letter-spacing:-.045em; margin-bottom:12px }
+.eyebrow { font-size:12px; font-weight:750; letter-spacing:.09em; color:#087466; margin-bottom:17px }
+.muted { color:var(--muted); line-height:1.5 }
+.intro { margin-bottom:34px }
+.form-wrap form { display:flex; flex-direction:column }
+.form-wrap label { font-size:14px; font-weight:650; margin:0 0 9px }
+.form-wrap input {
+  border:1px solid #d6daea; background:#f9faff; border-radius:13px; min-height:50px;
+  width:100%; padding:0 15px; color:var(--ink); margin-bottom:23px; font-size:16px;
+}
+.form-wrap input:focus { outline:2px solid var(--accent); outline-offset:1px; background:white }
+.form-wrap input::placeholder { color:#69708a }
+.password-field { position:relative }
+.password-field input { padding-right:96px }
+.password-field button {
+  position:absolute; right:6px; top:3px; min-height:44px; border:none; background:none;
+  color:var(--accent); padding-inline:10px; font-size:13px; font-weight:650;
+}
+.primary-button { border:0; color:white; background:var(--accent); border-radius:13px; min-height:52px; width:100%; font-weight:700 }
+.primary-button:hover:not(:disabled) { background:var(--strong) }
+.primary-button:focus-visible,.password-field button:focus-visible { outline:3px solid #08786d; outline-offset:2px }
+.form-error { background:#fff2f2; color:#b3261e; padding:13px 15px; border-radius:10px; font-size:14px; margin:0 0 20px }
+.auth-switch a { color:var(--accent) }
+.hint { font-size:13px; color:var(--muted); line-height:1.55; margin-top:26px }
+.loading { min-height:100vh; display:grid; place-items:center; color:var(--accent); font-weight:700 }
+@media(max-width:800px) {
+  .auth-layout { display:block }
+  .auth-aside { display:none }
+  .auth-main { display:block; min-height:100vh; padding:20px 18px 34px }
+  .auth-main .mobile-brand {
+    display:flex; width:min(418px,100%); margin:0 auto 28px; height:122px; align-items:flex-start;
+    padding:17px; border-radius:20px; color:white; font-size:23px;
+    background:linear-gradient(125deg,#211f74,transparent 58%),url(../pages/profile/profile_cover.svg) center / cover;
+  }
+  .auth-main .mobile-brand .brand-icon { width:32px; height:32px; margin-top:-3px; background:white }
+  .mobile-brand .brand-icon:before { top:5px; left:5px; background:#73e8ce }
+  .mobile-brand .brand-icon:after { background:var(--accent) }
+  .form-wrap .intro { margin-bottom:24px }
+  .form-wrap .eyebrow { margin-bottom:12px }
+  .form-wrap .auth-switch { margin-top:18px }
+}
+@media(prefers-reduced-motion:reduce) { * { transition:none!important } }

@@ -10,6 +10,7 @@ export type Person = {
   key: string;
   user: User;
   caption: string;
+  sentAt?: string;
   action?: 'send' | 'decide';
   requestId?: string;
 };
@@ -52,7 +53,7 @@ export async function getPeople(view: View, query: string, page: number, signal:
   });
   if (!data) throw new Error('Заявки недоступны');
   return { ...data, items: data.items.map((item): Person => ({
-    key: item.id, requestId: item.id, user: view === 'incoming' ? item.from_user : item.to_user,
+    key: item.id, sentAt: item.created_at, requestId: item.id, user: view === 'incoming' ? item.from_user : item.to_user,
     caption: view === 'incoming' ? 'Хочет добавить вас в друзья' : outgoing[item.status],
     action: view === 'incoming' && item.status === 'pending' ? 'decide' : undefined,
   })) };
