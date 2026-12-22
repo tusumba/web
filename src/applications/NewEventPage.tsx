@@ -1,3 +1,4 @@
+import { Organizer } from '../account/Club';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { moderationApi } from '../api/client';
@@ -5,6 +6,7 @@ import { todayInNovosibirsk } from '../registrations/model';
 import { initialDraft, prepare, serverIssues, type Draft, type Issues } from './model';
 
 export function NewEventPage() {
+  const [club,setClub] = useState('');
   const [form, setForm] = useState(initialDraft);
   const [errors, setErrors] = useState<Issues>({});
   const [message, setMessage] = useState('');
@@ -39,6 +41,7 @@ export function NewEventPage() {
     setMessage('');
     const { errors, body } = prepare(form);
     if (!body) return showErrors(errors);
+    if (club) body.club_id = club;
     const controller = new AbortController();
     request.current = controller;
     setBusy(true);
@@ -53,7 +56,7 @@ export function NewEventPage() {
         showErrors(serverIssues(error?.error?.details));
         setMessage('Проверьте поля заявки и попробуйте ещё раз.');
       } else if (response.status === 403) {
-        setMessage('Недостаточно прав для подачи заявки.');
+        setMessage(club ? 'У вас нет прав на выбранную секцию.' : 'Недостаточно прав для подачи заявки.');
       } else {
         setMessage('Сервис заявок временно недоступен. Попробуйте позже.');
       }
@@ -71,6 +74,7 @@ export function NewEventPage() {
     <p>После одобрения модератором мероприятие появится в каталоге.</p>
     <form className="club-panel" noValidate onSubmit={submit} ref={formRef}>
       <fieldset disabled={busy} className="proposal-fields">
+        <Organizer value={club} change={setClub}/>
         <label>Название<input {...field('title')} maxLength={255} placeholder="Например, вечер настольных игр"/>{issue('title')}</label>
         <label>Описание<textarea {...field('description')} maxLength={1000} rows={4} placeholder="Расскажите о программе, участниках и условиях входа"/>{issue('description')}</label>
         <div className="proposal-row">

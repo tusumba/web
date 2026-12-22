@@ -68,7 +68,7 @@ function Checkout({ event }: { event: EventDetail }) {
       if (controller.signal.aborted) return;
       if (!data) {
         const code = error?.error?.code ?? '';
-        if (response.status >= 500 && code !== 'payment_provider_error') throw new Error();
+        if (response.status >= 500 && code !== 'payment_provider_error') return setMessage('Не удалось создать билет. Обратитесь в поддержку.');
         forget(order.key);
         reset();
         setMessage(messages[code] ?? 'Не удалось создать покупку. Проверьте доступность билетов.');
@@ -137,9 +137,9 @@ function Checkout({ event }: { event: EventDetail }) {
     {message && <p role="alert" className="reg-error">{message}</p>}
     {savedSettings && !attempt && <p role="status" className="reg-notice">Настройки продажи сохранены.</p>}
     {controls()}
-    {!attempt && !registrationClosed(event) && resource.status === 'ready' &&
-      (event.my_role === 'owner' || event.my_role === 'admin') &&
-      <SaleSettings event={event} current={resource.data} onSaved={() => {
+    {(event.my_role === 'owner' || event.my_role === 'admin') &&
+      <SaleSettings key={resource.status} event={event} editable={!attempt && !registrationClosed(event) && resource.status==='ready'}
+        current={resource.status==='ready'?resource.data:null} onSaved={() => {
         setMessage(''); setSavedSettings(true); setQuantity(1); retry();
       }}/>}
     {!attempt?.purchaseId && <Link to="/account/tickets" className="reg-link">Мои билеты →</Link>}

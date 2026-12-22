@@ -85,11 +85,11 @@ export function FriendsPage() {
     setPending({ id: person.key, action });
     setNotice(undefined);
     try {
-      const { data, response } = await updateFriendship(person, action);
+      const { data, response, error } = await updateFriendship(person, action);
       if (data) {
         setNotice({ key, message: success[action] + ' · ' + person.user.nickname });
       } else if (response.status === 409 || response.status === 404) {
-        setNotice({ key, message: 'Данные изменились. Проверьте актуальный список.', error: true });
+        setNotice({ key, message: 'Данные изменились. ' + (error?.error?.message || (response.status === 404 ? 'Заявка не найдена.' : action==='send'?'Проверьте актуальный список.':'Заявка уже обработана.')), error: true });
       } else {
         throw new Error();
       }
@@ -129,7 +129,8 @@ export function FriendsPage() {
             <div className="friend-who">
               <span className="friend-avatar" aria-hidden="true">{person.user.nickname[0]?.toUpperCase()}</span>
               <div><strong>{person.user.nickname}</strong>
-                {person.caption && <span className="friend-caption">{person.caption}</span>}</div>
+                {person.caption && <span className="friend-caption">{person.caption}</span>}
+                {person.sentAt && <span className="friend-caption">{new Date(person.sentAt).toLocaleString('ru-RU')}</span>}</div>
             </div>
             {person.action && <div className="friend-actions">
               {choices[person.action].map(action => <button key={action} className={action === 'decline' ? 'clubs-outline' : 'clubs-button'}

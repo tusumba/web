@@ -1,3 +1,6 @@
+import { useAuth } from '../auth/AuthContext';
+import { ClubAdmin } from '../account/Club';
+import { Report } from '../account/Complaints';
 import { useCallback, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { getClub, listClubEvents, type EventCardPage } from './api';
@@ -44,8 +47,9 @@ function ClubEvents({ id }: { id: string }) {
 }
 
 function ClubPageContent({ id, back }: {id: string; back: string}) {
-  const load = useCallback((signal: AbortSignal) => getClub(id, signal), [id]);
-  const { resource, retry } = useResource(id, load);
+  const signedIn = useAuth().status === 'authenticated';
+  const load = useCallback((signal: AbortSignal) => getClub(id, signal, signedIn), [id,signedIn]);
+  const { resource, retry } = useResource(id+String(signedIn), load);
   if (resource.status === 'loading') return <Loading text="Загружаем страницу секции…"/>;
   if (resource.status === 'error') return isUnavailable(resource.error)
     ? <div className="clubs-state" role="alert"><h1>{NOT_FOUND}</h1><p>Секция не найдена или больше не опубликована.</p><Link className="clubs-button" to={back}>В каталог</Link></div>
@@ -58,7 +62,9 @@ function ClubPageContent({ id, back }: {id: string; back: string}) {
       <section className="club-panel"><h2>О секции</h2><p className="club-preserve">{club.description}</p></section>
       <section className="club-panel"><h2>Встречи и контакты</h2><dl className="club-info"><dt>Место встреч</dt><dd>{club.meeting_place?.trim() || 'Не указано'}</dd><dt>Расписание</dt><dd>{club.schedule?.trim() || 'Не указано'}</dd><dt>Контакты</dt><dd>{contacts.length ? <ul className="club-contacts">{contacts.map(([channel, value]) => <li key={channel}><strong>{channel}: </strong>{value}</li>)}</ul> : 'Не указаны'}</dd></dl></section>
     </div>
+    {signedIn && club.is_admin && <ClubAdmin club={club} refresh={retry}/>}
     <ClubEvents key={id} id={id}/>
+    <Report target="club" id={id}/>
   </>;
 }
 

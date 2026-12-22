@@ -21,8 +21,8 @@ export async function listClubs(query: string, page: number, signal?: AbortSigna
   return data;
 }
 
-export async function getClub(id: string, signal?: AbortSignal): Promise<ClubDetail> {
-  const { data, response } = await eventsApi.GET('/v1/clubs/{id}', { params: { path: { id } }, signal, cache: 'no-store' });
+export async function getClub(id: string, signal?: AbortSignal, signedIn = false): Promise<ClubDetail> {
+  const { data, response } = await (signedIn ? memberEventsApi : eventsApi).GET('/v1/clubs/{id}', { params: { path: { id } }, signal, cache: 'no-store' });
   if (!data || !response.ok) throw new ClubsApiError(response.status);
   return data;
 }

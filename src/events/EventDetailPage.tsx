@@ -1,3 +1,6 @@
+import { Manage } from '../account/Manage';
+import { EventFriends } from '../account/Social';
+import { Report } from '../account/Complaints';
 import { Glyph } from '../components/Glyph';
 import { useCallback } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
@@ -30,10 +33,11 @@ function EventContent({id, back}: {id: string; back: string}) {
         </div>
         <h1>{event.title}</h1>
         <p><Glyph name="calendar"/><time dateTime={event.date}>{formatDate(event.date)}</time></p>
-        <p><Glyph name="pin"/><span>{event.place_address}</span></p>
+        <p><Glyph name="pin"/><a className="event-link" target="_blank" rel="noopener noreferrer" href={'https://yandex.ru/maps/?text='+encodeURIComponent(event.place_address)}>{event.place_address} ↗</a></p>
       </div>
     </section>
     {event.is_free ? <RegistrationPanel event={event}/> : <TicketPanel event={event}/>}
+    {signedIn && <Manage event={event} refresh={retry}/>}
     <div className="club-detail-grid">
       <section className="club-panel">
         <h2>О мероприятии</h2>
@@ -51,6 +55,8 @@ function EventContent({id, back}: {id: string; back: string}) {
         </p>
       </section>
     </div>
+    {signedIn && <EventFriends id={id}/>}
+    <Report target="event" id={id}/>
   </>;
 }
 export function EventDetailPage() {

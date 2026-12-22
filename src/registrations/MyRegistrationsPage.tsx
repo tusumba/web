@@ -9,7 +9,7 @@ import { listRegistrations } from './api';
 import type { Registration } from './api';
 import { LIST_ERROR, REGISTRATION_PAGE_SIZE, registrationError, SOURCE_LABELS, STATUS_LABELS, VISIBILITY_LABELS } from './model';
 
-function RegistrationCard({item}: {item: Registration}) {
+export function RegistrationCard({item}: {item: Registration}) {
   const load = useCallback((signal: AbortSignal)=>getEvent(item.event_id, signal), [item.event_id]);
   const {resource, retry} = useResource(item.event_id,load);
   return <article className="club-card reg-card">

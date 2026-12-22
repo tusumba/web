@@ -16,7 +16,7 @@ async function getProfile(signal: AbortSignal) {
 }
 
 function Action({ to, title, icon }: {
-  to: string; title: string; icon: 'moderation' | 'friends' | 'applications';
+  to: string; title: string; icon: 'moderation' | 'friends' | 'applications' | 'sliders' | 'bookmark' | 'calendar';
 }) {
   return <Link to={to} className="pf-row">
     <span className={'pf-icon pf-' + icon}><Glyph name={icon} /></span>
@@ -62,6 +62,9 @@ export function AccountPage() {
       </div>
       <div className="pf-list">
         <Action to="/account/friends" title="Друзья" icon="friends" />
+        <Action to="/account/invitations" title="Приглашения" icon="calendar" />
+        <Action to="/account/notifications" title="Уведомления" icon="sliders" />
+        <Action to="/account/complaints" title="Мои жалобы" icon="bookmark" />
         <Action to="/account/applications" title="Мои заявки" icon="applications" />
         {roles.includes('moderator') &&
           <Action to="/moderation/applications" title="Кабинет модератора" icon="moderation" />}
